@@ -9,9 +9,10 @@ import {
   Star,
   Ticket,
   Gift,
-  CheckCircle,
   Clock,
   ArrowRight,
+  Wrench as WrenchIcon,
+  Gift as GiftIcon,
 } from "lucide-react";
 
 export default function AdminDashboard() {
@@ -61,103 +62,143 @@ export default function AdminDashboard() {
       title: "Total Customers",
       value: stats.totalCustomers,
       icon: Users,
-      color: "bg-purple-100 text-purple-700",
+      iconBg: "bg-[#F1EBFF]",
+      iconColor: "text-[#7047EB]",
     },
     {
       title: "Total Repairs",
       value: stats.totalRepairs,
       icon: Wrench,
-      color: "bg-blue-100 text-blue-700",
+      iconBg: "bg-[#EAF3FF]",
+      iconColor: "text-[#3B82F6]",
     },
     {
-      title: "Total Revenue",
+      title: "Total Sales",
       value: "Rs." + Number(stats.totalRevenue).toLocaleString(),
       icon: IndianRupee,
-      color: "bg-green-100 text-green-700",
+      iconBg: "bg-[#E7F9F0]",
+      iconColor: "text-[#16B978]",
     },
     {
       title: "Points Given",
       value: stats.totalPointsDistributed,
       icon: Star,
-      color: "bg-orange-100 text-orange-700",
+      iconBg: "bg-[#FFF2E2]",
+      iconColor: "text-[#FF9F43]",
     },
     {
       title: "Scratch Cards",
       value: stats.totalScratchCards,
       icon: Ticket,
-      color: "bg-pink-100 text-pink-700",
+      iconBg: "bg-[#F1EBFF]",
+      iconColor: "text-[#7047EB]",
     },
     {
       title: "Gifts Redeemed",
       value: stats.totalGiftsRedeemed,
       icon: Gift,
-      color: "bg-teal-100 text-teal-700",
+      iconBg: "bg-[#E7F9F0]",
+      iconColor: "text-[#16B978]",
     },
   ];
 
+  const currentDate = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <div className="space-y-8">
-      {/* Welcome */}
+      {/* Page Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-500 mt-1">Apke shop ka summary</p>
+        <p className="text-base text-gray-500 mt-1">
+          Aaj apne shop ka summary dekhein
+        </p>
+        <p className="text-sm text-gray-400 mt-1">{currentDate}</p>
       </div>
 
-      {/* Stats Cards - Big and Simple */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.title}
-              className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
+              className="relative bg-white rounded-2xl shadow-sm border border-gray-100 p-6 overflow-hidden"
             >
-              <div className={`w-12 h-12 rounded-xl ${stat.color} flex items-center justify-center mb-3`}>
-                <Icon size={24} />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-[#F1EBFF] rounded-t-2xl" />
+              <div className="flex items-center gap-4">
+                <div
+                  className={`w-14 h-14 rounded-2xl ${stat.iconBg} flex items-center justify-center flex-shrink-0`}
+                >
+                  <Icon size={26} className={stat.iconColor} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm text-gray-500">{stat.title}</p>
+                  <p className="text-3xl font-bold text-gray-900 mt-0.5">
+                    {stat.value}
+                  </p>
+                </div>
               </div>
-              <p className="text-sm text-gray-500 mb-1">{stat.title}</p>
-              <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
             </div>
           );
         })}
       </div>
 
-      {/* Pending Redemptions Alert */}
+      {/* Pending Redemptions Banner */}
       {stats.pendingRedemptions > 0 && (
         <Link href="/admin/redemptions">
-          <div className="bg-orange-50 border border-orange-200 rounded-2xl p-5 flex items-center gap-4 cursor-pointer hover:bg-orange-100 transition-colors">
-            <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
-              <Clock className="w-6 h-6 text-orange-600" />
+          <div className="w-full bg-[#FFF2E2] border border-orange-200 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:bg-[#FFEDCC] transition-colors">
+            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <Clock className="w-6 h-6 text-orange-500" />
             </div>
-            <div className="flex-1">
-              <p className="font-semibold text-gray-900">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-gray-900 text-base">
                 {stats.pendingRedemptions} Gift Requests Waiting
               </p>
-              <p className="text-sm text-gray-500">
-                Customers ne gifts redeem kiye hain, approve karne ke liye click karein
+              <p className="text-sm text-gray-500 mt-0.5">
+                Customers ne gifts redeem kiye hain, approve karne ke liye click
+                karein
               </p>
             </div>
-            <ArrowRight className="w-5 h-5 text-orange-600" />
+            <ArrowRight className="w-6 h-6 text-orange-500 flex-shrink-0" />
           </div>
         </Link>
       )}
 
-      {/* Recent Activity */}
+      {/* Two Column Sections */}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Recent Repairs */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <h3 className="font-semibold text-gray-900 text-lg">Recent Repairs</h3>
+          <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] flex items-center justify-center flex-shrink-0">
+              <WrenchIcon size={20} className="text-[#3B82F6]" />
+            </div>
+            <h3 className="font-semibold text-gray-900 text-lg">
+              Recent Repairs
+            </h3>
           </div>
           <div className="divide-y divide-gray-50">
             {recentTransactions.length === 0 ? (
-              <p className="p-6 text-center text-gray-400">Abhi koi repair nahi hua</p>
+              <p className="p-6 text-center text-gray-400">
+                Abhi koi repair nahi hua
+              </p>
             ) : (
               recentTransactions.map((txn: any) => (
-                <div key={txn.id} className="px-5 py-3 flex items-center justify-between">
+                <div
+                  key={txn.id}
+                  className="px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+                >
                   <div>
-                    <p className="font-medium text-gray-900">{txn.customer_name}</p>
-                    <p className="text-xs text-gray-500">{txn.invoice_number}</p>
+                    <p className="font-medium text-gray-900">
+                      {txn.customer_name}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {txn.invoice_number}
+                    </p>
                   </div>
                   <p className="font-semibold text-gray-900">
                     Rs.{Number(txn.final_amount).toLocaleString()}
@@ -168,19 +209,33 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Pending Gifts */}
+        {/* Gift Requests */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <h3 className="font-semibold text-gray-900 text-lg">Gift Requests</h3>
+          <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F9F0] flex items-center justify-center flex-shrink-0">
+              <GiftIcon size={20} className="text-[#16B978]" />
+            </div>
+            <h3 className="font-semibold text-gray-900 text-lg">
+              Gift Requests
+            </h3>
           </div>
           <div className="divide-y divide-gray-50">
             {pendingRedemptions.length === 0 ? (
-              <p className="p-6 text-center text-gray-400">Koi pending request nahi</p>
+              <p className="p-6 text-center text-gray-400">
+                Koi pending request nahi
+              </p>
             ) : (
               pendingRedemptions.map((r: any) => (
-                <div key={r.id} className="px-5 py-3">
-                  <p className="font-medium text-gray-900">{r.customer_name}</p>
-                  <p className="text-xs text-gray-500">{r.gift_name}</p>
+                <div
+                  key={r.id}
+                  className="px-6 py-4 hover:bg-gray-50 transition-colors"
+                >
+                  <p className="font-medium text-gray-900">
+                    {r.customer_name}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {r.gift_name}
+                  </p>
                 </div>
               ))
             )}

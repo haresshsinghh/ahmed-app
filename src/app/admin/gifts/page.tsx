@@ -193,16 +193,16 @@ export default function GiftsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Gift Store</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Gifts & Rewards</h1>
           <p className="text-sm text-gray-500 mt-1">
-            {gifts.filter((g) => g.is_active === 1).length} active gifts
+            {gifts.filter((g) => g.is_active === 1).length} active gifts hain
           </p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger>
-            <Button onClick={openAdd} className="gap-2 bg-purple-600 hover:bg-purple-700">
+            <Button onClick={openAdd} className="gap-2 bg-[#7047EB] hover:bg-[#5a3ad4] text-white rounded-xl">
               <Plus className="w-4 h-4" />
-              Add Gift
+              Naya Gift Add Karein
             </Button>
           </DialogTrigger>
           <DialogContent>

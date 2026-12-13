@@ -152,7 +152,7 @@ export default function ScratchPage() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-gray-900">Reward Setup</h2>
-          <Button onClick={openAdd} className="gap-2 bg-purple-600 hover:bg-purple-700">
+          <Button onClick={openAdd} className="gap-2 bg-[#7047EB] hover:bg-[#5a3ad4] text-white rounded-xl">
             <Plus className="w-4 h-4" />
             Naya Reward
           </Button>
@@ -369,7 +369,7 @@ export default function ScratchPage() {
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-purple-600 hover:bg-purple-700 py-3"
+                className="flex-1 bg-[#7047EB] hover:bg-[#5a3ad4] py-3 rounded-xl"
               >
                 {editingReward ? "Update" : "Add Reward"}
               </Button>

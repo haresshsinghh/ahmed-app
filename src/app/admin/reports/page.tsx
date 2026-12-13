@@ -53,72 +53,82 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Reports</h1>
-          <p className="text-gray-500 mt-1">Apke shop ki performance</p>
+          <p className="text-gray-500 mt-1">Apke shop ki performance dekhein</p>
         </div>
-        <Select value={period} onValueChange={(v) => { if (v) setPeriod(v); }}>
-          <SelectTrigger className="w-40 py-3">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="weekly">Hafta</SelectItem>
-            <SelectItem value="monthly">Mahina</SelectItem>
-            <SelectItem value="yearly">Saal</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-3">
+          <Select value={period} onValueChange={(v) => { if (v) setPeriod(v); }}>
+            <SelectTrigger className="w-40 py-3 text-base rounded-xl">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="weekly">Hafta</SelectItem>
+              <SelectItem value="monthly">Mahina</SelectItem>
+              <SelectItem value="yearly">Saal</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-gray-100 rounded-2xl animate-pulse" />
+            <div key={i} className="h-32 bg-gray-100 rounded-2xl animate-pulse" />
           ))}
         </div>
       ) : data ? (
         <>
-          {/* Summary Cards */}
+          {/* Summary Stat Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Total Customers */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center mb-3">
-                <Users className="w-5 h-5 text-purple-600" />
+              <div className="w-12 h-12 rounded-xl bg-[#F1EBFF] flex items-center justify-center mb-4">
+                <Users className="w-6 h-6 text-[#7047EB]" />
               </div>
-              <p className="text-sm text-gray-500">Total Customers</p>
+              <p className="text-sm text-gray-500 mb-1">Total Customers</p>
               <p className="text-2xl font-bold text-gray-900">{data.total_customers || 0}</p>
             </div>
+
+            {/* Total Repairs */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-3">
-                <Wrench className="w-5 h-5 text-blue-600" />
+              <div className="w-12 h-12 rounded-xl bg-[#EAF3FF] flex items-center justify-center mb-4">
+                <Wrench className="w-6 h-6 text-blue-600" />
               </div>
-              <p className="text-sm text-gray-500">Total Repairs</p>
+              <p className="text-sm text-gray-500 mb-1">Total Repairs</p>
               <p className="text-2xl font-bold text-gray-900">{data.total_repairs || 0}</p>
             </div>
+
+            {/* Total Revenue */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center mb-3">
-                <IndianRupee className="w-5 h-5 text-green-600" />
+              <div className="w-12 h-12 rounded-xl bg-[#E7F9F0] flex items-center justify-center mb-4">
+                <IndianRupee className="w-6 h-6 text-green-600" />
               </div>
-              <p className="text-sm text-gray-500">Total Revenue</p>
+              <p className="text-sm text-gray-500 mb-1">Total Revenue</p>
               <p className="text-2xl font-bold text-gray-900">
                 Rs.{Number(data.total_revenue || 0).toLocaleString()}
               </p>
             </div>
+
+            {/* Points Distributed */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center mb-3">
-                <TrendingUp className="w-5 h-5 text-orange-600" />
+              <div className="w-12 h-12 rounded-xl bg-[#FFF2E2] flex items-center justify-center mb-4">
+                <TrendingUp className="w-6 h-6 text-orange-500" />
               </div>
-              <p className="text-sm text-gray-500">Points Distributed</p>
+              <p className="text-sm text-gray-500 mb-1">Points Distributed</p>
               <p className="text-2xl font-bold text-gray-900">
                 {data.total_points || 0}
               </p>
             </div>
           </div>
 
-          {/* Chart */}
+          {/* Chart Section */}
           {data.chart_data && data.chart_data.length > 0 && (
             <Card className="border-0 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg">
+                <CardTitle className="text-xl">
                   {period === "weekly" ? "Weekly" : period === "monthly" ? "Monthly" : "Yearly"} Sales
                 </CardTitle>
               </CardHeader>
@@ -141,7 +151,7 @@ export default function ReportsPage() {
                         formatter={(value) => [`Rs.${Number(value).toLocaleString()}`, "Revenue"]}
                         contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" }}
                       />
-                      <Bar dataKey="revenue" fill="#7c3aed" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="revenue" fill="#7047EB" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -151,7 +161,7 @@ export default function ReportsPage() {
         </>
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
-          <p className="text-gray-500">Koi data available nahi hai</p>
+          <p className="text-gray-500 text-lg">Koi data available nahi hai</p>
         </div>
       )}
     </div>

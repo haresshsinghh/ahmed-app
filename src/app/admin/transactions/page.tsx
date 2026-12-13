@@ -443,7 +443,7 @@ export default function NewTransactionPage() {
         <Button
           type="submit"
           disabled={submitting || !form.customerName || !form.customerMobile || !repairCharges}
-          className="w-full py-6 text-lg rounded-xl bg-purple-600 hover:bg-purple-700 gap-2"
+          className="w-full py-6 text-lg rounded-xl bg-[#7047EB] hover:bg-[#5a3ad4] gap-2"
         >
           {submitting ? (
             <Loader2 className="w-5 h-5 animate-spin" />
