@@ -11,7 +11,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Mobile number required" }, { status: 400 });
     }
 
-    const customer = db.prepare("SELECT id, name, mobile, email, created_at FROM customers WHERE mobile = ?").get(mobile);
+    const customer = db.prepare("SELECT id, name, mobile, created_at FROM customers WHERE mobile = ?").get(mobile);
 
     if (!customer) {
       return NextResponse.json({ exists: false, message: "Not registered" }, { status: 200 });

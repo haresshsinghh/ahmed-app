@@ -116,7 +116,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Smartphone size={16} className="text-white/80" />
               <span className="text-white/90 text-xs font-medium truncate">{(session?.user as any)?.name || "Shop Admin"}</span>
             </div>
-            <p className="text-white/50 text-xs mt-1">{(session?.user as any)?.email}</p>
+            <p className="text-white/50 text-xs mt-1">{(session?.user as any)?.mobile}</p>
           </div>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}

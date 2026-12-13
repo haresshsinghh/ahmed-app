@@ -23,7 +23,6 @@ import {
   ChevronRight,
   IndianRupee,
   User,
-  Mail,
   Users,
 } from "lucide-react";
 
@@ -52,7 +51,7 @@ export default function CustomersPage() {
   const [customerDetails, setCustomerDetails] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const [formData, setFormData] = useState({ name: "", mobile: "", email: "" });
+  const [formData, setFormData] = useState({ name: "", mobile: "" });
 
   const loadCustomers = useCallback(async (query?: string) => {
     setLoading(true);
@@ -92,7 +91,7 @@ export default function CustomersPage() {
         });
       }
       setDialogOpen(false);
-      setFormData({ name: "", mobile: "", email: "" });
+      setFormData({ name: "", mobile: "" });
       setEditingCustomer(null);
       loadCustomers(search || undefined);
     } catch (err: any) {
@@ -117,7 +116,7 @@ export default function CustomersPage() {
 
   const openAdd = () => {
     setEditingCustomer(null);
-    setFormData({ name: "", mobile: "", email: "" });
+    setFormData({ name: "", mobile: "" });
     setDialogOpen(true);
   };
 
@@ -236,7 +235,6 @@ export default function CustomersPage() {
                       setFormData({
                         name: customer.name,
                         mobile: customer.mobile,
-                        email: customer.email || "",
                       });
                       setDialogOpen(true);
                     }}
@@ -319,20 +317,6 @@ export default function CustomersPage() {
                   disabled={!!editingCustomer}
                   className="pl-10 py-3 text-base rounded-xl border-gray-200"
                   placeholder="10 digit mobile number"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-base text-gray-700">Email (Optional)</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="pl-10 py-3 text-base rounded-xl border-gray-200"
-                  placeholder="email@example.com"
                 />
               </div>
             </div>

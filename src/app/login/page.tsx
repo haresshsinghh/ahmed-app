@@ -7,10 +7,10 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, Smartphone, Shield, Users, Wrench } from "lucide-react";
+import { Phone, Lock, Smartphone, Shield, Users, Wrench } from "lucide-react";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -23,13 +23,13 @@ export default function LoginPage() {
 
     try {
       const result = await signIn("credentials", {
-        email,
+        mobile,
         password,
         redirect: false,
       });
 
       if (result?.error) {
-        setError("Invalid email or password");
+        setError("Invalid mobile number or password");
       } else {
         router.push("/admin/dashboard");
         router.refresh();
@@ -169,17 +169,17 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                Email Address
+              <Label htmlFor="mobile" className="text-sm font-medium text-gray-700">
+                Mobile Number
               </Label>
               <div className="relative group">
-                <Mail className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
+                <Phone className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="admin@atoz.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="mobile"
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
                   className="pl-11 h-12 rounded-xl border-gray-200 bg-white text-sm
                     focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10
                     transition-all duration-200 hover:border-gray-300"

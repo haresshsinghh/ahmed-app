@@ -40,7 +40,6 @@ exec(`
     name TEXT NOT NULL,
     address TEXT DEFAULT '',
     phone TEXT DEFAULT '',
-    email TEXT DEFAULT '',
     logo_url TEXT DEFAULT '',
     primary_color TEXT DEFAULT '#7c3aed',
     secondary_color TEXT DEFAULT '#3b82f6',
@@ -55,11 +54,10 @@ exec(`
   CREATE TABLE IF NOT EXISTS admin_users (
     id TEXT PRIMARY KEY,
     shop_id TEXT,
-    email TEXT UNIQUE NOT NULL,
+    mobile TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     name TEXT NOT NULL,
     role TEXT DEFAULT 'shop_admin',
-    phone TEXT DEFAULT '',
     is_active INTEGER DEFAULT 1,
     created_at TEXT DEFAULT (datetime('now')),
     updated_at TEXT DEFAULT (datetime('now')),
@@ -73,7 +71,6 @@ exec(`
     shop_id TEXT NOT NULL,
     name TEXT NOT NULL,
     mobile TEXT NOT NULL,
-    email TEXT DEFAULT '',
     total_repairs INTEGER DEFAULT 0,
     total_spent REAL DEFAULT 0,
     is_active INTEGER DEFAULT 1,
@@ -255,6 +252,35 @@ exec(`
   )
 `);
 
+// Migration: Remove email columns if they exist
+const shopColumns = db.prepare("PRAGMA table_info(shops)").all() as any[];
+if (shopColumns.some((col: any) => col.name === "email")) {
+  console.log("Migrating: Removing email column from shops...");
+  db.exec("ALTER TABLE shops DROP COLUMN email");
+}
+
+const adminColumns = db.prepare("PRAGMA table_info(admin_users)").all() as any[];
+if (adminColumns.some((col: any) => col.name === "email")) {
+  console.log("Migrating: Removing email column from admin_users...");
+  db.exec("ALTER TABLE admin_users DROP COLUMN email");
+}
+if (adminColumns.some((col: any) => col.name === "phone")) {
+  console.log("Migrating: Removing phone column from admin_users...");
+  db.exec("ALTER TABLE admin_users DROP COLUMN phone");
+}
+
+const custColumns = db.prepare("PRAGMA table_info(customers)").all() as any[];
+if (custColumns.some((col: any) => col.name === "email")) {
+  console.log("Migrating: Removing email column from customers...");
+  db.exec("ALTER TABLE customers DROP COLUMN email");
+}
+
+// Migration: Add mobile column to admin_users if it doesn't exist
+if (!adminColumns.some((col: any) => col.name === "mobile")) {
+  console.log("Migrating: Adding mobile column to admin_users...");
+  db.exec("ALTER TABLE admin_users ADD COLUMN mobile TEXT UNIQUE DEFAULT ''");
+}
+
 // Create indexes
 exec(`CREATE INDEX IF NOT EXISTS idx_customers_shop_mobile ON customers(shop_id, mobile)`);
 exec(`CREATE INDEX IF NOT EXISTS idx_transactions_shop_date ON repair_transactions(shop_id, transaction_date DESC)`);
@@ -272,14 +298,14 @@ if (shopCount === 0) {
   const passwordHash = bcrypt.hashSync('admin123', 10);
   const passwordHashShop = bcrypt.hashSync('shop123', 10);
 
-  run('INSERT INTO shops (id, name, address, phone, email) VALUES (?, ?, ?, ?, ?)',
-    [shopId, 'AtoZ Demo Shop', '123 Main Street, Mumbai', '+91 9876543210', 'admin@atoz.com']);
+  run('INSERT INTO shops (id, name, address, phone) VALUES (?, ?, ?, ?)',
+    [shopId, 'AtoZ Demo Shop', '123 Main Street, Mumbai', '+91 9876543210']);
 
-  run('INSERT INTO admin_users (id, shop_id, email, password_hash, name, role) VALUES (?, ?, ?, ?, ?, ?)',
-    ['admin_001', shopId, 'admin@atoz.com', passwordHash, 'Super Admin', 'super_admin']);
+  run('INSERT INTO admin_users (id, shop_id, mobile, password_hash, name, role) VALUES (?, ?, ?, ?, ?, ?)',
+    ['admin_001', shopId, '+919876543210', passwordHash, 'Super Admin', 'super_admin']);
 
-  run('INSERT INTO admin_users (id, shop_id, email, password_hash, name, role) VALUES (?, ?, ?, ?, ?, ?)',
-    ['admin_002', shopId, 'shop@quickfix.com', passwordHashShop, 'Shop Admin', 'shop_admin']);
+  run('INSERT INTO admin_users (id, shop_id, mobile, password_hash, name, role) VALUES (?, ?, ?, ?, ?, ?)',
+    ['admin_002', shopId, '+919876543211', passwordHashShop, 'Shop Admin', 'shop_admin']);
 
   run('INSERT INTO points_configurations (id, shop_id, points_per_rupee, min_amount_for_points, rounding_rule, is_enabled) VALUES (?, ?, 1, 0, ?, 1)',
     ['config_001', shopId, 'floor']);
@@ -315,16 +341,16 @@ if (shopCount === 0) {
 
   // Demo customers
   const customers = [
-    { id: 'cust_001', name: 'Rahul Sharma', mobile: '9876543210', email: 'rahul@example.com', repairs: 5, spent: 4500 },
-    { id: 'cust_002', name: 'Priya Patel', mobile: '8765432109', email: 'priya@example.com', repairs: 3, spent: 2800 },
-    { id: 'cust_003', name: 'Amit Kumar', mobile: '7654321098', email: 'amit@example.com', repairs: 8, spent: 7200 },
-    { id: 'cust_004', name: 'Sneha Reddy', mobile: '6543210987', email: 'sneha@example.com', repairs: 2, spent: 1500 },
-    { id: 'cust_005', name: 'Vikram Singh', mobile: '5432109876', email: 'vikram@example.com', repairs: 6, spent: 5100 },
+    { id: 'cust_001', name: 'Rahul Sharma', mobile: '9876543210', repairs: 5, spent: 4500 },
+    { id: 'cust_002', name: 'Priya Patel', mobile: '8765432109', repairs: 3, spent: 2800 },
+    { id: 'cust_003', name: 'Amit Kumar', mobile: '7654321098', repairs: 8, spent: 7200 },
+    { id: 'cust_004', name: 'Sneha Reddy', mobile: '6543210987', repairs: 2, spent: 1500 },
+    { id: 'cust_005', name: 'Vikram Singh', mobile: '5432109876', repairs: 6, spent: 5100 },
   ];
 
   for (const c of customers) {
-    run('INSERT INTO customers (id, shop_id, name, mobile, email, total_repairs, total_spent) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [c.id, shopId, c.name, c.mobile, c.email, c.repairs, c.spent]);
+    run('INSERT INTO customers (id, shop_id, name, mobile, total_repairs, total_spent) VALUES (?, ?, ?, ?, ?, ?)',
+      [c.id, shopId, c.name, c.mobile, c.repairs, c.spent]);
 
     const walletId = `wallet_${c.id}`;
     const pointsEarned = Math.floor(c.spent);

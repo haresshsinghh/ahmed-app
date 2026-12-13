@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
     const shopId = (session?.user as any)?.shopId;
     const body = await request.json();
-    const { name, mobile, email } = body;
+    const { name, mobile } = body;
 
     if (!name || !mobile) {
       return NextResponse.json({ error: "Name and mobile are required" }, { status: 400 });
@@ -53,15 +53,15 @@ export async function POST(request: Request) {
 
     if (customer) {
       db.prepare(`
-        UPDATE customers SET name = ?, email = COALESCE(?, email), updated_at = datetime('now') WHERE id = ?
-      `).run(name, email || null, customer.id);
+        UPDATE customers SET name = ?, updated_at = datetime('now') WHERE id = ?
+      `).run(name, customer.id);
       customer = db.prepare("SELECT * FROM customers WHERE id = ?").get(customer.id) as any;
     } else {
       const customerId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
       db.prepare(`
-        INSERT INTO customers (id, shop_id, name, mobile, email)
-        VALUES (?, ?, ?, ?, ?)
-      `).run(customerId, shopId, name, mobile, email || "");
+        INSERT INTO customers (id, shop_id, name, mobile)
+        VALUES (?, ?, ?, ?)
+      `).run(customerId, shopId, name, mobile);
 
       const walletId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
       db.prepare(`

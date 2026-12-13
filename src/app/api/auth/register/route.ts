@@ -6,9 +6,9 @@ import { v4 as uuidv4 } from "uuid";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { shopName, address, phone, email, adminName, adminEmail, adminPassword } = body;
+    const { shopName, address, phone, adminName, adminMobile, adminPassword } = body;
 
-    if (!shopName || !adminName || !adminEmail || !adminPassword) {
+    if (!shopName || !adminName || !adminMobile || !adminPassword) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -22,16 +22,16 @@ export async function POST(request: Request) {
     try {
       // Create shop
       db.prepare(`
-        INSERT INTO shops (id, name, address, phone, email)
-        VALUES (?, ?, ?, ?, ?)
-      `).run(shopId, shopName, address || "", phone || "", email || "");
+        INSERT INTO shops (id, name, address, phone)
+        VALUES (?, ?, ?, ?)
+      `).run(shopId, shopName, address || "", phone || "");
 
       // Create admin
       const adminId = uuidv4();
       db.prepare(`
-        INSERT INTO admin_users (id, shop_id, email, password_hash, name, role, phone)
-        VALUES (?, ?, ?, ?, ?, 'shop_admin', ?)
-      `).run(adminId, shopId, adminEmail, passwordHash, adminName, phone || "");
+        INSERT INTO admin_users (id, shop_id, mobile, password_hash, name, role)
+        VALUES (?, ?, ?, ?, ?, 'shop_admin')
+      `).run(adminId, shopId, adminMobile, passwordHash, adminName);
 
       // Create points configuration
       const configId = uuidv4();
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Registration error:", error);
     return NextResponse.json(
-      { error: "Registration failed. Email may already be in use." },
+      { error: "Registration failed. Mobile number may already be in use." },
       { status: 500 }
     );
   }

@@ -3,7 +3,6 @@ export interface Shop {
   name: string;
   address: string;
   phone: string;
-  email: string;
   logo_url: string;
   primary_color: string;
   secondary_color: string;
@@ -16,11 +15,10 @@ export interface Shop {
 export interface AdminUser {
   id: string;
   shop_id: string | null;
-  email: string;
+  mobile: string;
   password_hash: string;
   name: string;
   role: 'super_admin' | 'shop_admin';
-  phone: string;
   is_active: number;
   created_at: string;
   updated_at: string;
@@ -31,7 +29,6 @@ export interface Customer {
   shop_id: string;
   name: string;
   mobile: string;
-  email: string;
   total_repairs: number;
   total_spent: number;
   is_active: number;

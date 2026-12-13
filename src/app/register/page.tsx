@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Smartphone, Store, User, Mail, Lock, Phone, ArrowRight } from "lucide-react";
+import { Smartphone, Store, User, Lock, Phone, ArrowRight } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -17,9 +17,8 @@ export default function RegisterPage() {
     shopName: "",
     address: "",
     phone: "",
-    email: "",
     adminName: "",
-    adminEmail: "",
+    adminMobile: "",
     adminPassword: "",
   });
 
@@ -140,25 +139,6 @@ export default function RegisterPage() {
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                    Shop Email
-                  </Label>
-                  <div className="relative group">
-                    <Mail className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="shop@example.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="pl-11 h-12 rounded-xl border-gray-200 bg-white text-sm
-                        focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10
-                        transition-all duration-200 hover:border-gray-300"
-                    />
-                  </div>
-                </div>
               </div>
 
               <div className="space-y-2">
@@ -220,17 +200,17 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="adminEmail" className="text-sm font-medium text-gray-700">
-                  Email Address <span className="text-red-400">*</span>
+                <Label htmlFor="adminMobile" className="text-sm font-medium text-gray-700">
+                  Mobile Number <span className="text-red-400">*</span>
                 </Label>
                 <div className="relative group">
-                  <Mail className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
+                  <Phone className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
                   <Input
-                    id="adminEmail"
-                    name="adminEmail"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={formData.adminEmail}
+                    id="adminMobile"
+                    name="adminMobile"
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={formData.adminMobile}
                     onChange={handleChange}
                     className="pl-11 h-12 rounded-xl border-gray-200 bg-white text-sm
                       focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10

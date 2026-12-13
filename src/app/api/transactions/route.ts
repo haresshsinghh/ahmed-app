@@ -28,9 +28,9 @@ export async function POST(request: Request) {
     if (!customer) {
       const customerId = uuidv4();
       db.prepare(`
-        INSERT INTO customers (id, shop_id, name, mobile, email)
-        VALUES (?, ?, ?, ?, ?)
-      `).run(customerId, shopId, customer_name, customer_mobile, "");
+        INSERT INTO customers (id, shop_id, name, mobile)
+        VALUES (?, ?, ?, ?)
+      `).run(customerId, shopId, customer_name, customer_mobile);
       customer = db.prepare("SELECT * FROM customers WHERE id = ?").get(customerId) as any;
 
       const walletId = uuidv4();

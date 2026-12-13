@@ -7,21 +7,21 @@ export const { handlers, auth } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        email: { label: "Email", type: "email" },
+        mobile: { label: "Mobile Number", type: "text" },
         password: { label: "Password", type: "password" },
       },
       authorize: async (credentials) => {
         try {
-          const email = credentials?.email as string;
+          const mobile = credentials?.mobile as string;
           const password = credentials?.password as string;
 
-          if (!email || !password) {
+          if (!mobile || !password) {
             return null;
           }
 
           const admin = db.prepare(
-            "SELECT id, shop_id, email, password_hash, name, role, phone FROM admin_users WHERE email = ? AND is_active = 1"
-          ).get(email) as any;
+            "SELECT id, shop_id, mobile, password_hash, name, role FROM admin_users WHERE mobile = ? AND is_active = 1"
+          ).get(mobile) as any;
 
           if (!admin) {
             return null;
@@ -35,7 +35,7 @@ export const { handlers, auth } = NextAuth({
 
           return {
             id: admin.id,
-            email: admin.email,
+            mobile: admin.mobile,
             name: admin.name,
             shopId: admin.shop_id,
             role: admin.role as "super_admin" | "shop_admin",
@@ -53,6 +53,7 @@ export const { handlers, auth } = NextAuth({
         token.id = user.id;
         token.shopId = (user as any).shopId;
         token.role = (user as any).role;
+        token.mobile = (user as any).mobile;
       }
       return token;
     },
@@ -60,6 +61,7 @@ export const { handlers, auth } = NextAuth({
       (session.user as any).id = token.id;
       (session.user as any).shopId = token.shopId;
       (session.user as any).role = token.role;
+      (session.user as any).mobile = token.mobile;
       return session;
     },
   },
