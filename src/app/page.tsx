@@ -51,7 +51,7 @@ export default function Home() {
         <nav className="relative z-10 flex items-center justify-between max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center gap-2">
             <Smartphone className="w-8 h-8" />
-            <span className="text-xl font-bold">QuickFix Loyalty</span>
+            <span className="text-xl font-bold">AtoZ Loyalty</span>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/login">
@@ -141,7 +141,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Why Shop Owners Love QuickFix Loyalty</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Why Shop Owners Love AtoZ Loyalty</h2>
               <p className="text-lg text-gray-500 mb-8">Stop losing customers to competitors. Build a loyal community with rewards that matter.</p>
               <div className="space-y-4">
                 {[
@@ -201,7 +201,7 @@ export default function Home() {
       <section className="py-20 bg-gradient-to-br from-purple-600 to-blue-600">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Ready to Transform Your Business?</h2>
-          <p className="text-xl text-purple-100 mb-8 max-w-2xl mx-auto">Join hundreds of repair shops already using QuickFix Loyalty.</p>
+          <p className="text-xl text-purple-100 mb-8 max-w-2xl mx-auto">Join hundreds of repair shops already using AtoZ Loyalty.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/register">
               <Button size="lg" className="bg-white text-purple-700 hover:bg-white/90 text-lg px-8">
@@ -218,7 +218,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="py-8 bg-gray-50 border-t">
         <div className="max-w-7xl mx-auto px-6 text-center text-gray-400">
-          <p>QuickFix Loyalty - Mobile Repair Shop Management System</p>
+          <p>AtoZ Loyalty - Mobile Repair Shop Management System</p>
         </div>
       </footer>
     </div>

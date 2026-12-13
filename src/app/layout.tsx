@@ -12,10 +12,10 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: "QuickFix Loyalty - Mobile Repair Shop Management",
-    template: "%s | QuickFix Loyalty",
+    default: "AtoZ Loyalty - Mobile Repair Management",
+    template: "%s | AtoZ Loyalty",
   },
-  description: "Complete loyalty and customer management system for mobile repair shops.",
+  description: "Loyalty and customer management system for AtoZ Mobile Repairing Center.",
   keywords: ["mobile repair", "loyalty", "scratch cards", "customer management"],
 };
 

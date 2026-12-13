@@ -47,9 +47,9 @@ function CustomerLookupInner() {
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-              <span className="text-white font-bold text-sm">QF</span>
+              <span className="text-white font-bold text-sm">A</span>
             </div>
-            <span className="font-bold text-gray-900">QuickFix Loyalty</span>
+            <span className="font-bold text-gray-900">AtoZ Loyalty</span>
           </div>
           <Link href="/login" className="text-sm text-purple-600 font-medium">Admin Login</Link>
         </div>

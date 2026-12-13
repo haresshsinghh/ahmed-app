@@ -71,7 +71,7 @@ export default function LoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@quickfix.com"
+                  placeholder="admin@atoz.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -114,8 +114,8 @@ export default function LoginPage() {
 
           <div className="mt-4 p-4 bg-muted/50 rounded-lg text-xs text-muted-foreground">
             <p className="font-medium mb-1">Demo Credentials:</p>
-            <p>Super Admin: admin@quickfix.com / admin123</p>
-            <p>Shop Admin: shop@quickfix.com / shop123</p>
+            <p>Super Admin: admin@atoz.com / admin123</p>
+            <p>Shop Admin: shop@atoz.com / shop123</p>
           </div>
         </CardContent>
       </Card>

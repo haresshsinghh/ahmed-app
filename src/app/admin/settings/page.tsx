@@ -44,7 +44,7 @@ export default function SettingsPage() {
   const [minBillForScratch, setMinBillForScratch] = useState(100);
 
   // Shop Settings
-  const [shopName, setShopName] = useState("QuickFix Mobile Repair");
+  const [shopName, setShopName] = useState("AtoZ Mobile Repairing Center");
   const [shopAddress, setShopAddress] = useState("");
   const [shopPhone, setShopPhone] = useState("");
 

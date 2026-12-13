@@ -88,7 +88,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Smartphone className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-white font-bold text-sm">QuickFix</div>
+                <div className="text-white font-bold text-sm">AtoZ</div>
                 <div className="text-white/70 text-xs">Loyalty Panel</div>
               </div>
             </Link>

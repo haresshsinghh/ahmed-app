@@ -273,10 +273,10 @@ if (shopCount === 0) {
   const passwordHashShop = bcrypt.hashSync('shop123', 10);
 
   run('INSERT INTO shops (id, name, address, phone, email) VALUES (?, ?, ?, ?, ?)',
-    [shopId, 'QuickFix Demo Shop', '123 Main Street, Mumbai', '+91 9876543210', 'admin@quickfix.com']);
+    [shopId, 'AtoZ Demo Shop', '123 Main Street, Mumbai', '+91 9876543210', 'admin@atoz.com']);
 
   run('INSERT INTO admin_users (id, shop_id, email, password_hash, name, role) VALUES (?, ?, ?, ?, ?, ?)',
-    ['admin_001', shopId, 'admin@quickfix.com', passwordHash, 'Super Admin', 'super_admin']);
+    ['admin_001', shopId, 'admin@atoz.com', passwordHash, 'Super Admin', 'super_admin']);
 
   run('INSERT INTO admin_users (id, shop_id, email, password_hash, name, role) VALUES (?, ?, ?, ?, ?, ?)',
     ['admin_002', shopId, 'shop@quickfix.com', passwordHashShop, 'Shop Admin', 'shop_admin']);

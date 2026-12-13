@@ -95,7 +95,7 @@ export default function AdminSidebar() {
           <Smartphone className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-gray-900 font-bold text-xl leading-tight">QuickFix</h1>
+          <h1 className="text-gray-900 font-bold text-xl leading-tight">AtoZ</h1>
           <p className="text-gray-400 text-[11px] leading-tight">Loyalty Manager</p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function AdminSidebar() {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center">
             <Smartphone className="w-4 h-4 text-white" />
           </div>
-          <span className="text-gray-900 font-bold text-lg">QuickFix</span>
+          <span className="text-gray-900 font-bold text-lg">AtoZ</span>
         </div>
         <button
           onClick={() => setMobileOpen(true)}
