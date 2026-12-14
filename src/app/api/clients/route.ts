@@ -30,12 +30,19 @@ export async function GET() {
         const customerCount = (
           await db.prepare("SELECT COUNT(*) AS c FROM customers WHERE shop_id = ?").get(shop.id)
         ) as any;
+        const txnStats = (
+          await db.prepare(
+            "SELECT COUNT(*) AS c, COALESCE(SUM(final_amount), 0) AS rev FROM repair_transactions WHERE shop_id = ?"
+          ).get(shop.id)
+        ) as any;
 
         return {
           shop,
           admins,
           points: points || null,
           customer_count: customerCount?.c || 0,
+          total_transactions: txnStats?.c || 0,
+          total_revenue: txnStats?.rev || 0,
         };
       })
     );
