@@ -330,7 +330,7 @@ async function main() {
     for (const t of transactions) {
       await pool.query(
         `INSERT INTO repair_transactions (id, shop_id, customer_id, invoice_number, mobile_brand, mobile_model, repair_description, repair_charges, discount, final_amount, points_earned, payment_mode, payment_status, transaction_date)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'cash', 'paid', now() - make_interval(days => $12))`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'cash', 'paid', now() - make_interval(days => $12::int))`,
         [t.id, shopId, t.customer_id, t.invoice, t.brand, t.model, t.desc, t.charges, t.discount, t.final, t.points, t.id.charCodeAt(7) % 30 + 1]
       );
     }
@@ -342,7 +342,7 @@ async function main() {
       const rewardVal = i % 5 === 0 ? 'No Reward' : i % 3 === 0 ? 'Free Screen Guard' : String((i + 1) * 15);
       await pool.query(
         `INSERT INTO scratch_cards (id, shop_id, customer_id, transaction_id, unique_code, reward_type, reward_value, is_scratched, scratched_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 1, now() - make_interval(days => $8))`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 1, now() - make_interval(days => $8::int))`,
         [`scratch_${t.id}`, shopId, t.customer_id, t.id, `SC-DEMO${String(i + 1).padStart(4, '0')}`, rewardType, rewardVal, i + 1]
       );
     }

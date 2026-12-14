@@ -75,7 +75,20 @@ async function main() {
   }
 
   for (const table of TABLES) {
-    const cols = PG_COLUMNS[table];
+    // Introspect the actual SQLite schema and intersect with the Postgres columns,
+    // so both legacy (email/phone-based admin_users) and current SQLite dumps work.
+    const sqliteCols = (sqlite.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name);
+    const cols = PG_COLUMNS[table].filter((c) => sqliteCols.includes(c));
+
+    if (table === 'admin_users' && !sqliteCols.includes('mobile')) {
+      console.log('admin_users: legacy schema (no mobile column) — skipping; seed.ts already created the mobile-based admins');
+      continue;
+    }
+    if (cols.length === 0) {
+      console.warn(`${table}: no shared columns between SQLite and Postgres — skipped`);
+      continue;
+    }
+
     const colList = cols.join(', ');
     const rows = sqlite.prepare(`SELECT ${colList} FROM ${table}`).all() as any[];
     console.log(`${table}: ${rows.length} rows`);
