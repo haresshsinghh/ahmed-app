@@ -10,10 +10,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Mobile and code required" }, { status: 400 });
   }
 
-  const customer = db.prepare("SELECT id FROM customers WHERE mobile = ?").get(mobile) as any;
+  const customer = await db.prepare("SELECT id FROM customers WHERE mobile = ?").get(mobile) as any;
   if (!customer) return NextResponse.json({ error: "Invalid" }, { status: 404 });
 
-  const card = db.prepare("SELECT * FROM scratch_cards WHERE unique_code = ? AND customer_id = ?").get(code, customer.id) as any;
+  const card = await db.prepare("SELECT * FROM scratch_cards WHERE unique_code = ? AND customer_id = ?").get(code, customer.id) as any;
   if (!card) return NextResponse.json({ error: "Card not found" }, { status: 404 });
 
   const name = card.reward_type === "points" ? `${card.reward_value} Bonus Points` :

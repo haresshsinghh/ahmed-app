@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const wallet = db.prepare(
+    const wallet = await db.prepare(
       "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
     ).get(shopId, customer_id) as any;
 
@@ -46,25 +46,25 @@ export async function POST(request: Request) {
       ? wallet.adjusted_points + pointsNum
       : wallet.adjusted_points - pointsNum;
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE loyalty_wallets SET available_points = ?, adjusted_points = ?, updated_at = datetime('now') WHERE id = ?
     `).run(updatedAvailable, updatedAdjusted, wallet.id);
 
     const actualPoints = isAdd ? pointsNum : -pointsNum;
 
     const pointTxId = uuidv4();
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO loyalty_point_transactions (id, shop_id, customer_id, wallet_id, transaction_type, points, notes, created_by)
       VALUES (?, ?, ?, ?, 'adjusted', ?, ?, ?)
     `).run(pointTxId, shopId, customer_id, wallet.id, actualPoints, reason, (session?.user as any)?.id);
 
     const auditId = uuidv4();
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (id, shop_id, admin_id, action, entity_type, entity_id, new_values)
       VALUES (?, ?, ?, 'adjust_points', 'wallet', ?, ?)
     `).run(auditId, shopId, (session?.user as any)?.id, wallet.id, JSON.stringify({ points: actualPoints, reason }));
 
-    const updatedWallet = db.prepare("SELECT * FROM loyalty_wallets WHERE id = ?").get(wallet.id) as any;
+    const updatedWallet = await db.prepare("SELECT * FROM loyalty_wallets WHERE id = ?").get(wallet.id) as any;
     return NextResponse.json(updatedWallet);
   } catch (error) {
     console.error("Error adjusting points:", error);
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "customer_id is required" }, { status: 400 });
     }
 
-    const wallet = db.prepare(
+    const wallet = await db.prepare(
       "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
     ).get(shopId, customerId) as any;
 
@@ -96,7 +96,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Wallet not found" }, { status: 404 });
     }
 
-    const transactions = db.prepare(
+    const transactions = await db.prepare(
       "SELECT * FROM loyalty_point_transactions WHERE shop_id = ? AND customer_id = ? ORDER BY created_at DESC LIMIT 50"
     ).all(shopId, customerId) as any[];
 

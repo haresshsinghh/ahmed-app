@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "customerId is required" }, { status: 400 });
     }
 
-    const cards = db.prepare(
+    const cards = await db.prepare(
       "SELECT * FROM scratch_cards WHERE shop_id = ? AND customer_id = ? ORDER BY created_at DESC LIMIT 50"
     ).all(shopId, customerId) as any[];
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "cardId is required" }, { status: 400 });
     }
 
-    const card = db.prepare(
+    const card = await db.prepare(
       "SELECT * FROM scratch_cards WHERE id = ? AND shop_id = ?"
     ).get(cardId, shopId) as any;
 
@@ -83,24 +83,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Card has expired" }, { status: 400 });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE scratch_cards SET is_scratched = 1, scratched_at = datetime('now') WHERE id = ?
     `).run(cardId);
 
     if (card.reward_type === "points") {
       const pointsValue = parseInt(card.reward_value) || 0;
       if (pointsValue > 0) {
-        const wallet = db.prepare(
+        const wallet = await db.prepare(
           "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
         ).get(shopId, card.customer_id) as any;
 
         if (wallet) {
-          db.prepare(`
+          await db.prepare(`
             UPDATE loyalty_wallets SET scratch_bonus_points = scratch_bonus_points + ?, available_points = available_points + ?, updated_at = datetime('now') WHERE id = ?
           `).run(pointsValue, pointsValue, wallet.id);
 
           const pointTxId = uuidv4();
-          db.prepare(`
+          await db.prepare(`
             INSERT INTO loyalty_point_transactions (id, shop_id, customer_id, wallet_id, transaction_type, points, reference_id, reference_type, notes, created_by)
             VALUES (?, ?, ?, ?, 'scratch_bonus', ?, ?, 'scratch_card', 'Scratch card bonus points', ?)
           `).run(pointTxId, shopId, card.customer_id, wallet.id, pointsValue, card.id, (session?.user as any)?.id);
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
     }
 
     const auditId = uuidv4();
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (id, shop_id, admin_id, action, entity_type, entity_id, new_values)
       VALUES (?, ?, ?, 'scratch_card', 'scratch_card', ?, ?)
     `).run(auditId, shopId, (session?.user as any)?.id, card.id, JSON.stringify({ reward_type: card.reward_type, reward_value: card.reward_value }));

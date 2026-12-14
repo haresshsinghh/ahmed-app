@@ -11,17 +11,17 @@ export async function GET() {
     }
 
     const shopId = (session?.user as any)?.shopId;
-    let config = db.prepare(
+    let config = await db.prepare(
       "SELECT * FROM points_configurations WHERE shop_id = ?"
     ).get(shopId) as any;
 
     if (!config) {
       const id = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO points_configurations (id, shop_id, points_per_rupee, min_amount_for_points, rounding_rule, is_enabled)
         VALUES (?, ?, 1, 0, 'floor', 1)
       `).run(id, shopId);
-      config = db.prepare("SELECT * FROM points_configurations WHERE id = ?").get(id) as any;
+      config = await db.prepare("SELECT * FROM points_configurations WHERE id = ?").get(id) as any;
     }
 
     return NextResponse.json(config);
@@ -43,27 +43,27 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { points_per_rupee, min_amount_for_points, rounding_rule, is_enabled } = body;
 
-    const existing = db.prepare(
+    const existing = await db.prepare(
       "SELECT * FROM points_configurations WHERE shop_id = ?"
     ).get(shopId) as any;
 
     if (existing) {
-      db.prepare(`
+      await db.prepare(`
         UPDATE points_configurations SET points_per_rupee = ?, min_amount_for_points = ?, rounding_rule = ?, is_enabled = ?, updated_at = datetime('now') WHERE shop_id = ?
       `).run(points_per_rupee ?? existing.points_per_rupee, min_amount_for_points ?? existing.min_amount_for_points, rounding_rule ?? existing.rounding_rule, is_enabled ?? existing.is_enabled, shopId);
     } else {
       const id = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO points_configurations (id, shop_id, points_per_rupee, min_amount_for_points, rounding_rule, is_enabled)
         VALUES (?, ?, ?, ?, ?, ?)
       `).run(id, shopId, points_per_rupee || 1, min_amount_for_points || 0, rounding_rule || 'floor', is_enabled !== false ? 1 : 0);
     }
 
-    const config = db.prepare("SELECT * FROM points_configurations WHERE shop_id = ?").get(shopId) as any;
+    const config = await db.prepare("SELECT * FROM points_configurations WHERE shop_id = ?").get(shopId) as any;
 
     const auditId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
     const configId = existing ? existing.id : "new";
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (id, shop_id, admin_id, action, entity_type, entity_id, new_values)
       VALUES (?, ?, ?, 'update_points_config', 'points_configuration', ?, ?)
     `).run(auditId, shopId, (session?.user as any)?.id, configId, JSON.stringify(body));

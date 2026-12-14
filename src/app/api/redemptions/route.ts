@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     }
 
     query += " ORDER BY r.created_at DESC LIMIT 100";
-    const redemptions = db.prepare(query).all(...params) as any[];
+    const redemptions = await db.prepare(query).all(...params) as any[];
     return NextResponse.json(redemptions);
   } catch (error) {
     console.error("Error fetching redemptions:", error);
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "customer_id and gift_id are required" }, { status: 400 });
     }
 
-    const gift = db.prepare("SELECT * FROM gifts WHERE id = ? AND shop_id = ?").get(gift_id, shopId) as any;
+    const gift = await db.prepare("SELECT * FROM gifts WHERE id = ? AND shop_id = ?").get(gift_id, shopId) as any;
     if (!gift) {
       return NextResponse.json({ error: "Gift not found" }, { status: 404 });
     }
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Gift is out of stock" }, { status: 400 });
     }
 
-    const wallet = db.prepare(
+    const wallet = await db.prepare(
       "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
     ).get(shopId, customer_id) as any;
 
@@ -81,12 +81,12 @@ export async function POST(request: Request) {
     }
 
     const redemptionId = uuidv4();
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO gift_redemptions (id, shop_id, customer_id, gift_id, points_deducted, status)
       VALUES (?, ?, ?, ?, ?, 'pending')
     `).run(redemptionId, shopId, customer_id, gift_id, gift.required_points);
 
-    const redemption = db.prepare("SELECT * FROM gift_redemptions WHERE id = ?").get(redemptionId) as any;
+    const redemption = await db.prepare("SELECT * FROM gift_redemptions WHERE id = ?").get(redemptionId) as any;
     return NextResponse.json(redemption, { status: 201 });
   } catch (error) {
     console.error("Error creating redemption:", error);
@@ -112,36 +112,36 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Redemption ID is required" }, { status: 400 });
     }
 
-    const redemption = db.prepare("SELECT * FROM gift_redemptions WHERE id = ? AND shop_id = ?").get(id, shopId) as any;
+    const redemption = await db.prepare("SELECT * FROM gift_redemptions WHERE id = ? AND shop_id = ?").get(id, shopId) as any;
     if (!redemption) {
       return NextResponse.json({ error: "Redemption not found" }, { status: 404 });
     }
 
     if (status === 'approved' && redemption.status === 'pending') {
-      const wallet = db.prepare(
+      const wallet = await db.prepare(
         "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
       ).get(shopId, redemption.customer_id) as any;
 
       if (wallet) {
-        db.prepare(`
+        await db.prepare(`
           UPDATE loyalty_wallets SET available_points = available_points - ?, redeemed_points = redeemed_points + ?, updated_at = datetime('now') WHERE id = ?
         `).run(redemption.points_deducted, redemption.points_deducted, wallet.id);
       }
 
-      db.prepare("UPDATE gifts SET stock_quantity = stock_quantity - 1 WHERE id = ?").run(redemption.gift_id);
+      await db.prepare("UPDATE gifts SET stock_quantity = stock_quantity - 1 WHERE id = ?").run(redemption.gift_id);
 
       const pointTxId = uuidv4();
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO loyalty_point_transactions (id, shop_id, customer_id, wallet_id, transaction_type, points, reference_id, reference_type, notes, created_by)
         VALUES (?, ?, ?, ?, 'redeemed', ?, ?, 'gift_redemption', 'Redeemed for gift', ?)
       `).run(pointTxId, shopId, redemption.customer_id, wallet.id, -redemption.points_deducted, redemption.id, (session?.user as any)?.id);
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE gift_redemptions SET status = ?, admin_notes = ?, updated_at = datetime('now') WHERE id = ?
     `).run(status, admin_notes || "", id);
 
-    const updated = db.prepare("SELECT * FROM gift_redemptions WHERE id = ?").get(id) as any;
+    const updated = await db.prepare("SELECT * FROM gift_redemptions WHERE id = ?").get(id) as any;
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Error updating redemption:", error);

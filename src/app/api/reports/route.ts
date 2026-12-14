@@ -19,12 +19,12 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") || "overview";
 
-  const totalTransactions = (db.prepare("SELECT COUNT(*) as cnt FROM repair_transactions WHERE shop_id = ?").get(shopId) as any).cnt;
-  const revenueData = (db.prepare("SELECT COALESCE(SUM(final_amount), 0) as val, COALESCE(SUM(repair_charges), 0) as charges, COALESCE(SUM(discount), 0) as discounts FROM repair_transactions WHERE shop_id = ?").get(shopId) as any);
-  const totalCustomers = (db.prepare("SELECT COUNT(*) as cnt FROM customers WHERE shop_id = ?").get(shopId) as any).cnt;
-  const totalPoints = (db.prepare("SELECT COALESCE(SUM(total_earned_points), 0) as val FROM loyalty_wallets WHERE shop_id = ?").get(shopId) as any).val;
+  const totalTransactions = ((await db.prepare("SELECT COUNT(*) as cnt FROM repair_transactions WHERE shop_id = ?").get(shopId)) as any).cnt;
+  const revenueData = (await db.prepare("SELECT COALESCE(SUM(final_amount), 0) as val, COALESCE(SUM(repair_charges), 0) as charges, COALESCE(SUM(discount), 0) as discounts FROM repair_transactions WHERE shop_id = ?").get(shopId)) as any;
+  const totalCustomers = ((await db.prepare("SELECT COUNT(*) as cnt FROM customers WHERE shop_id = ?").get(shopId)) as any).cnt;
+  const totalPoints = ((await db.prepare("SELECT COALESCE(SUM(total_earned_points), 0) as val FROM loyalty_wallets WHERE shop_id = ?").get(shopId)) as any).val;
 
-  const topCustomers = db.prepare(`
+  const topCustomers = await db.prepare(`
     SELECT c.id, c.name, c.mobile,
       (SELECT COUNT(*) FROM repair_transactions WHERE customer_id = c.id) as visit_count,
       (SELECT COALESCE(SUM(final_amount), 0) FROM repair_transactions WHERE customer_id = c.id) as total_spent,
@@ -32,14 +32,14 @@ export async function GET(req: Request) {
     FROM customers c WHERE c.shop_id = ? ORDER BY total_spent DESC LIMIT 10
   `).all(shopId);
 
-  const dailyRevenue = db.prepare(`
-    SELECT date(transaction_date) as transaction_date,
+  const dailyRevenue = await db.prepare(`
+    SELECT transaction_date::date as transaction_date,
       COALESCE(SUM(final_amount), 0) as revenue, COUNT(*) as transactions
-    FROM repair_transactions WHERE shop_id = ? GROUP BY date(transaction_date)
+    FROM repair_transactions WHERE shop_id = $1 GROUP BY transaction_date::date
     ORDER BY transaction_date DESC LIMIT 30
   `).all(shopId);
 
-  const brandStats = db.prepare(`
+  const brandStats = await db.prepare(`
     SELECT mobile_brand, COUNT(*) as count, COALESCE(SUM(final_amount), 0) as revenue
     FROM repair_transactions WHERE shop_id = ? AND mobile_brand != ''
     GROUP BY mobile_brand ORDER BY count DESC LIMIT 10

@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { transactionId } = body;
 
-    const transaction = db.prepare(`
+    const transaction = await db.prepare(`
       SELECT rt.*, c.name as customer_name, c.mobile, s.name as shop_name
       FROM repair_transactions rt
       JOIN customers c ON rt.customer_id = c.id
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
     if (!transaction) return NextResponse.json({ error: "Transaction not found" }, { status: 404 });
 
-    const scratchCards = db.prepare("SELECT unique_code FROM scratch_cards WHERE transaction_id = ? LIMIT 1").get(transactionId) as any;
+    const scratchCards = await db.prepare("SELECT unique_code FROM scratch_cards WHERE transaction_id = ? LIMIT 1").get(transactionId) as any;
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const scratchLink = scratchCards ? `${baseUrl}/customer/scratch/${scratchCards.unique_code}` : "";
 
@@ -58,7 +58,7 @@ Scratch your bonus card: ${scratchLink}
 Thank you for your business!`;
 
     const logId = `wa_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO whatsapp_logs (id, shop_id, transaction_id, customer_id, recipient, message_content, status)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(logId, shopId, transactionId, transaction.customer_id, transaction.mobile, message, "mock_sent");

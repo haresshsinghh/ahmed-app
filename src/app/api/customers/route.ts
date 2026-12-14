@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
     query += " ORDER BY created_at DESC";
 
-    const customers = db.prepare(query).all(...params) as any[];
+    const customers = await db.prepare(query).all(...params) as any[];
     return NextResponse.json(customers);
   } catch (error) {
     console.error("Error fetching customers:", error);
@@ -47,29 +47,29 @@ export async function POST(request: Request) {
     }
 
     // Check if customer exists
-    let customer = db.prepare(
+    let customer = await db.prepare(
       "SELECT * FROM customers WHERE shop_id = ? AND mobile = ?"
     ).get(shopId, mobile) as any;
 
     if (customer) {
-      db.prepare(`
+      await db.prepare(`
         UPDATE customers SET name = ?, updated_at = datetime('now') WHERE id = ?
       `).run(name, customer.id);
-      customer = db.prepare("SELECT * FROM customers WHERE id = ?").get(customer.id) as any;
+      customer = await db.prepare("SELECT * FROM customers WHERE id = ?").get(customer.id) as any;
     } else {
       const customerId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO customers (id, shop_id, name, mobile)
         VALUES (?, ?, ?, ?)
       `).run(customerId, shopId, name, mobile);
 
       const walletId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO loyalty_wallets (id, shop_id, customer_id)
         VALUES (?, ?, ?)
       `).run(walletId, shopId, customerId);
 
-      customer = db.prepare("SELECT * FROM customers WHERE id = ?").get(customerId) as any;
+      customer = await db.prepare("SELECT * FROM customers WHERE id = ?").get(customerId) as any;
     }
 
     return NextResponse.json(customer);

@@ -15,7 +15,7 @@ export async function GET(
     const shopId = (session?.user as any)?.shopId;
     const { mobile } = await params;
 
-    const customer = db.prepare(
+    const customer = await db.prepare(
       "SELECT * FROM customers WHERE shop_id = ? AND mobile = ? AND is_active = 1"
     ).get(shopId, mobile) as any;
 
@@ -23,11 +23,11 @@ export async function GET(
       return NextResponse.json({ error: "Customer not found" }, { status: 404 });
     }
 
-    const wallet = db.prepare(
+    const wallet = await db.prepare(
       "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
     ).get(shopId, customer.id) as any;
 
-    const transactions = db.prepare(
+    const transactions = await db.prepare(
       "SELECT * FROM repair_transactions WHERE shop_id = ? AND customer_id = ? ORDER BY transaction_date DESC LIMIT 10"
     ).all(shopId, customer.id) as any[];
 

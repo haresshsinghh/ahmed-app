@@ -7,10 +7,10 @@ export async function GET(req: Request) {
 
   if (!mobile) return NextResponse.json({ error: "Mobile required" }, { status: 400 });
 
-  const customer = db.prepare("SELECT id, shop_id FROM customers WHERE mobile = ?").get(mobile) as any;
+  const customer = await db.prepare("SELECT id, shop_id FROM customers WHERE mobile = ?").get(mobile) as any;
   if (!customer) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const redemptions = db.prepare(`
+  const redemptions = await db.prepare(`
     SELECT gr.*, g.name as gift_name, g.image_url, g.required_points
     FROM gift_redemptions gr
     JOIN gifts g ON gr.gift_id = g.id
@@ -27,13 +27,13 @@ export async function POST(req: Request) {
     const { mobile, giftId } = body;
     if (!mobile || !giftId) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
 
-    const customer = db.prepare("SELECT id, shop_id FROM customers WHERE mobile = ?").get(mobile) as any;
+    const customer = await db.prepare("SELECT id, shop_id FROM customers WHERE mobile = ?").get(mobile) as any;
     if (!customer) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const gift = db.prepare("SELECT * FROM gifts WHERE id = ? AND is_active = 1").get(giftId) as any;
+    const gift = await db.prepare("SELECT * FROM gifts WHERE id = ? AND is_active = 1").get(giftId) as any;
     if (!gift) return NextResponse.json({ error: "Gift not available" }, { status: 404 });
 
-    const wallet = db.prepare("SELECT * FROM loyalty_wallets WHERE customer_id = ?").get(customer.id) as any;
+    const wallet = await db.prepare("SELECT * FROM loyalty_wallets WHERE customer_id = ?").get(customer.id) as any;
     if (!wallet || wallet.available_points < gift.required_points) {
       return NextResponse.json({ error: "Insufficient points", needed: gift.required_points, available: wallet?.available_points || 0 }, { status: 400 });
     }
@@ -42,21 +42,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Out of stock" }, { status: 400 });
     }
 
-    const existing = db.prepare("SELECT * FROM gift_redemptions WHERE customer_id = ? AND gift_id = ? AND status = 'pending'").get(customer.id, giftId) as any;
+    const existing = await db.prepare("SELECT * FROM gift_redemptions WHERE customer_id = ? AND gift_id = ? AND status = 'pending'").get(customer.id, giftId) as any;
     if (existing) return NextResponse.json({ error: "Already requested" }, { status: 400 });
 
     const id = `red_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    db.prepare("INSERT INTO gift_redemptions (id, shop_id, customer_id, gift_id, points_deducted, status) VALUES (?, ?, ?, ?, ?, 'pending')")
+    await db.prepare("INSERT INTO gift_redemptions (id, shop_id, customer_id, gift_id, points_deducted, status) VALUES (?, ?, ?, ?, ?, 'pending')")
       .run(id, customer.shop_id, customer.id, giftId, gift.required_points);
 
-    db.prepare("UPDATE loyalty_wallets SET available_points = available_points - ?, updated_at = datetime('now') WHERE customer_id = ?").run(gift.required_points, customer.id);
+    await db.prepare("UPDATE loyalty_wallets SET available_points = available_points - ?, updated_at = datetime('now') WHERE customer_id = ?").run(gift.required_points, customer.id);
 
     const ptId = `pt_${Date.now()}`;
-    db.prepare("INSERT INTO loyalty_point_transactions (id, shop_id, customer_id, wallet_id, transaction_type, points, reference_id, reference_type, notes) VALUES (?, ?, ?, ?, 'redeemed', ?, ?, 'gift_redemption', ?)")
+    await db.prepare("INSERT INTO loyalty_point_transactions (id, shop_id, customer_id, wallet_id, transaction_type, points, reference_id, reference_type, notes) VALUES (?, ?, ?, ?, 'redeemed', ?, ?, 'gift_redemption', ?)")
       .run(ptId, customer.shop_id, customer.id, wallet.id, -gift.required_points, id, `Redeemed: ${gift.name}`);
 
     if (gift.stock_quantity > 0) {
-      db.prepare("UPDATE gifts SET stock_quantity = stock_quantity - 1 WHERE id = ?").run(giftId);
+      await db.prepare("UPDATE gifts SET stock_quantity = stock_quantity - 1 WHERE id = ?").run(giftId);
     }
 
     return NextResponse.json({ id, success: true });

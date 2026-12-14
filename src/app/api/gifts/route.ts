@@ -11,7 +11,7 @@ export async function GET() {
     }
 
     const shopId = (session?.user as any)?.shopId;
-    const gifts = db.prepare(
+    const gifts = await db.prepare(
       "SELECT * FROM gifts WHERE shop_id = ? ORDER BY created_at DESC"
     ).all(shopId) as any[];
 
@@ -39,12 +39,12 @@ export async function POST(request: Request) {
     }
 
     const giftId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO gifts (id, shop_id, name, description, image_url, required_points, stock_quantity)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(giftId, shopId, name, description || "", image_url || "", Number(required_points), Number(stock_quantity) || 0);
 
-    const gift = db.prepare("SELECT * FROM gifts WHERE id = ?").get(giftId) as any;
+    const gift = await db.prepare("SELECT * FROM gifts WHERE id = ?").get(giftId) as any;
     return NextResponse.json(gift, { status: 201 });
   } catch (error) {
     console.error("Error creating gift:", error);
@@ -69,17 +69,17 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Gift ID is required" }, { status: 400 });
     }
 
-    const existing = db.prepare("SELECT * FROM gifts WHERE id = ? AND shop_id = ?").get(id, shopId) as any;
+    const existing = await db.prepare("SELECT * FROM gifts WHERE id = ? AND shop_id = ?").get(id, shopId) as any;
     if (!existing) {
       return NextResponse.json({ error: "Gift not found" }, { status: 404 });
     }
 
     const { name, description, image_url, required_points, stock_quantity, is_active } = body;
-    db.prepare(`
+    await db.prepare(`
       UPDATE gifts SET name = ?, description = ?, image_url = ?, required_points = ?, stock_quantity = ?, is_active = ?, updated_at = datetime('now') WHERE id = ?
     `).run(name || existing.name, description ?? existing.description, image_url ?? existing.image_url, Number(required_points) ?? existing.required_points, Number(stock_quantity) ?? existing.stock_quantity, is_active ?? existing.is_active, id);
 
-    const gift = db.prepare("SELECT * FROM gifts WHERE id = ?").get(id) as any;
+    const gift = await db.prepare("SELECT * FROM gifts WHERE id = ?").get(id) as any;
     return NextResponse.json(gift);
   } catch (error) {
     console.error("Error updating gift:", error);
@@ -103,7 +103,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Gift ID is required" }, { status: 400 });
     }
 
-    const result = db.prepare("DELETE FROM gifts WHERE id = ? AND shop_id = ?").run(id, shopId);
+    const result = await db.prepare("DELETE FROM gifts WHERE id = ? AND shop_id = ?").run(id, shopId);
     if (result.changes === 0) {
       return NextResponse.json({ error: "Gift not found" }, { status: 404 });
     }

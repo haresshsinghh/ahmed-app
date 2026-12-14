@@ -7,7 +7,35 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Phone, Lock, Smartphone, Shield, Users, Wrench } from "lucide-react";
+import {
+  Phone,
+  Lock,
+  Smartphone,
+  Shield,
+  Users,
+  Wrench,
+  Sparkles,
+  ArrowRight,
+  Zap,
+  Gift,
+} from "lucide-react";
+
+const DEMO_ACCOUNTS = [
+  {
+    label: "Super Admin",
+    mobile: "+91 8452084924",
+    mobileValue: "8452084924",
+    password: "admin123",
+    dot: "bg-purple-500",
+  },
+  {
+    label: "Shop Admin",
+    mobile: "+91 9876543211",
+    mobileValue: "9876543211",
+    password: "shop123",
+    dot: "bg-blue-500",
+  },
+];
 
 export default function LoginPage() {
   const [mobile, setMobile] = useState("");
@@ -15,6 +43,12 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+
+  const fillDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    setError("");
+    setMobile(account.mobileValue);
+    setPassword(account.password);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +68,7 @@ export default function LoginPage() {
         router.push("/admin/dashboard");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       setError("An error occurred. Please try again.");
     } finally {
       setLoading(false);
@@ -43,231 +77,420 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex antialiased">
-      {/* Left Side - Branding Panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
+      {/* ============ LEFT: Branding panel ============ */}
+      <div
+        className="hidden lg:flex lg:w-[52%] relative overflow-hidden"
         style={{
-          background: "linear-gradient(160deg, #1a0a3e 0%, #2d1b69 30%, #7047EB 60%, #5B21E6 100%)"
+          background:
+            "radial-gradient(ellipse 80% 60% at 20% 20%, rgba(124,58,237,0.55) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 85% 80%, rgba(59,130,246,0.45) 0%, transparent 60%), linear-gradient(155deg, #14063A 0%, #2B1170 45%, #5B21B6 75%, #4338CA 100%)",
         }}
       >
-        {/* Layered gradient orbs for depth */}
+        {/* Animated orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full"
+          <div
+            className="absolute -top-24 -right-24 w-[440px] h-[440px] rounded-full animate-float-slow"
             style={{
-              background: "radial-gradient(circle, rgba(139,92,246,0.4) 0%, transparent 70%)",
-              filter: "blur(60px)"
+              background:
+                "radial-gradient(circle, rgba(168,85,247,0.55) 0%, transparent 65%)",
+              filter: "blur(50px)",
             }}
           />
-          <div className="absolute top-1/2 -left-40 w-[400px] h-[400px] rounded-full"
+          <div
+            className="absolute bottom-[-120px] left-[10%] w-[380px] h-[380px] rounded-full animate-float-delayed"
             style={{
-              background: "radial-gradient(circle, rgba(59,130,246,0.3) 0%, transparent 70%)",
-              filter: "blur(50px)"
+              background:
+                "radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 65%)",
+              filter: "blur(50px)",
             }}
           />
-          <div className="absolute -bottom-20 right-1/4 w-[350px] h-[350px] rounded-full"
+          <div
+            className="absolute top-1/3 left-[45%] w-[260px] h-[260px] rounded-full animate-pulse-glow"
             style={{
-              background: "radial-gradient(circle, rgba(168,85,247,0.35) 0%, transparent 70%)",
-              filter: "blur(60px)"
+              background:
+                "radial-gradient(circle, rgba(251,191,36,0.18) 0%, transparent 70%)",
+              filter: "blur(40px)",
             }}
           />
-
           {/* Grid pattern */}
-          <div className="absolute inset-0 opacity-[0.07]"
+          <div
+            className="absolute inset-0 opacity-[0.06]"
             style={{
-              backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
-              backgroundSize: "40px 40px"
+              backgroundImage:
+                "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+              backgroundSize: "44px 44px",
             }}
           />
         </div>
 
-        {/* Content */}
-        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
-          <div>
-            {/* Logo */}
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
-                <Smartphone className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="text-white font-bold text-xl tracking-tight" style={{ fontFamily: "var(--font-poppins)" }}>
-                  AtoZ
-                </h1>
-                <p className="text-white/60 text-xs font-medium -mt-0.5 tracking-wide uppercase">
-                  Mobile Repairing Center
-                </p>
-              </div>
+        <div className="relative z-10 flex flex-col justify-between p-10 xl:p-14 w-full">
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shadow-lg">
+              <Smartphone className="w-6 h-6 text-white" />
             </div>
-          </div>
-
-          <div className="space-y-8">
             <div>
-              <h2 className="text-white text-4xl font-bold leading-tight mb-4" style={{ fontFamily: "var(--font-poppins)" }}>
-                Manage Your Shop<br />
-                <span className="text-white/80">Like a Pro</span>
-              </h2>
-              <p className="text-white/60 text-base leading-relaxed max-w-sm">
-                Track customers, manage loyalty points, send reminders, and grow your mobile repair business.
+              <h1
+                className="text-white font-extrabold text-2xl tracking-tight leading-none"
+                style={{ fontFamily: "var(--font-poppins)" }}
+              >
+                AtoZ
+              </h1>
+              <p className="text-white/50 text-[11px] font-semibold tracking-[0.2em] uppercase mt-1">
+                Mobile Repairing Center
               </p>
             </div>
+          </div>
 
-            {/* Feature cards */}
-            <div className="space-y-3">
-              {[
-                { icon: Users, text: "Customer Management" },
-                { icon: Shield, text: "Loyalty & Rewards" },
-                { icon: Wrench, text: "Repair Tracking" },
-              ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/10">
-                  <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center">
-                    <Icon className="w-4.5 h-4.5 text-white" />
+          {/* Middle: headline + phone mockup + features */}
+          <div className="grid grid-cols-[1.2fr_1fr] gap-10 items-center my-10">
+            <div>
+              <div className="inline-flex items-center gap-2 glass-card rounded-full px-4 py-2 mb-6 animate-scale-in">
+                <Zap className="w-3.5 h-3.5 text-amber-300" />
+                <span className="text-white/90 text-xs font-semibold tracking-wide">
+                  Loyalty. Rewards. Growth.
+                </span>
+              </div>
+
+              <h2
+                className="text-white text-5xl xl:text-[3.4rem] font-extrabold leading-[1.05] tracking-tight mb-5"
+                style={{ fontFamily: "var(--font-poppins)" }}
+              >
+                Manage Your Shop{" "}
+                <span className="animate-gradient bg-gradient-to-r from-amber-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
+                  Like a Pro
+                </span>
+              </h2>
+
+              <p className="text-white/60 text-[15px] leading-relaxed max-w-[300px] mb-8">
+                Track customers, grow loyalty with scratch cards &amp; rewards,
+                and never lose a repair customer again.
+              </p>
+
+              {/* Feature pills */}
+              <div className="space-y-3">
+                {[
+                  { icon: Users, text: "Customer Management", sub: "Profiles, history & spend" },
+                  { icon: Gift, text: "Loyalty & Rewards", sub: "Scratch cards & gift redemptions" },
+                  { icon: Wrench, text: "Repair Tracking", sub: "Invoices, points & status" },
+                ].map(({ icon: Icon, text, sub }, i) => (
+                  <div
+                    key={text}
+                    className="glass-card rounded-2xl p-4 flex items-center gap-4 animate-slide-right hover:bg-white/15 transition-colors cursor-default"
+                    style={{ animationDelay: `${i * 0.12}s` }}
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-white/25 to-white/10 flex items-center justify-center border border-white/20 shrink-0">
+                      <Icon className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-white font-semibold text-sm">{text}</p>
+                      <p className="text-white/45 text-xs mt-0.5">{sub}</p>
+                    </div>
                   </div>
-                  <span className="text-white/90 text-sm font-medium">{text}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Floating phone mockup */}
+            <div className="relative hidden xl:block animate-float">
+              <div className="absolute -inset-8 bg-gradient-to-br from-purple-500/30 to-blue-500/30 rounded-[4rem] blur-2xl" />
+              <div className="relative w-[230px] bg-gray-950 rounded-[2.4rem] p-2.5 shadow-2xl border border-white/10">
+                <div className="relative w-full h-[450px] bg-gradient-to-b from-[#7047EB] to-[#4338CA] rounded-[2rem] overflow-hidden flex flex-col p-5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+                        <Smartphone className="w-4 h-4 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-white text-xs font-bold">AtoZ Loyalty</p>
+                        <p className="text-white/50 text-[9px]">My Rewards</p>
+                      </div>
+                    </div>
+                    <Sparkles className="w-4 h-4 text-amber-300" />
+                  </div>
+
+                  {/* Points card */}
+                  <div className="mt-5 bg-white/10 rounded-2xl p-4 border border-white/20">
+                    <p className="text-white/50 text-[10px] font-semibold uppercase tracking-wider">
+                      Available Points
+                    </p>
+                    <div className="flex items-end gap-2 mt-1">
+                      <span className="text-4xl font-extrabold text-white leading-none">1,250</span>
+                      <span className="text-white/60 text-xs mb-1">pts</span>
+                    </div>
+                    <div className="mt-3 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                      <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-amber-400 to-pink-400" />
+                    </div>
+                    <p className="text-white/45 text-[9px] mt-1.5">
+                      250 pts to next free screen guard
+                    </p>
+                  </div>
+
+                  {/* Reward rows */}
+                  <div className="mt-3 space-y-2">
+                    {[
+                      { icon: Zap, label: "Bonus Points", value: "+150", color: "from-amber-400 to-orange-500" },
+                      { icon: Gift, label: "Screen Guard", value: "₹199", color: "from-emerald-400 to-green-500" },
+                    ].map(({ icon: Icon, label, value, color }) => (
+                      <div
+                        key={label}
+                        className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2.5 border border-white/10"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`w-8 h-8 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center`}
+                          >
+                            <Icon className="w-4 h-4 text-white" />
+                          </div>
+                          <span className="text-white/85 text-xs font-medium">{label}</span>
+                        </div>
+                        <span className="text-white text-xs font-bold">{value}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Scratch card */}
+                  <div className="mt-auto">
+                    <div className="relative rounded-xl overflow-hidden h-[72px]">
+                      <div className="absolute inset-0 bg-gradient-to-br from-purple-400/40 to-blue-400/40" />
+                      <div className="relative h-full p-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-white/25 flex items-center justify-center border border-white/30">
+                            <Sparkles className="w-4 h-4 text-white" />
+                          </div>
+                          <div>
+                            <p className="text-white text-[11px] font-bold">Scratch Card</p>
+                            <p className="text-white/60 text-[9px]">Tap to reveal reward</p>
+                          </div>
+                        </div>
+                        <div className="mt-2 h-1.5 rounded-full bg-white/20 overflow-hidden">
+                          <div className="h-full w-2/3 rounded-full bg-white/70" />
+                        </div>
+                      </div>
+                      {/* scratch overlay */}
+                      <div
+                        className="absolute top-0 right-0 w-1/2 h-full"
+                        style={{
+                          background:
+                            "radial-gradient(circle at 30% 30%, #8a8f9e 0%, #5b5f6e 45%, #3a3d4a 100%)",
+                          opacity: 0.55,
+                          maskImage: "linear-gradient(to left, transparent 0%, black 35%)",
+                          WebkitMaskImage: "linear-gradient(to left, transparent 0%, black 35%)",
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Floating chips */}
+              <div className="absolute -left-16 top-14 glass-card-dark rounded-2xl p-3 animate-float-delayed shadow-xl">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md">
+                    <Zap className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-gray-900 text-xs font-bold">Points Earned</p>
+                    <p className="text-gray-500 text-[11px]">+500 this week</p>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -right-14 bottom-24 glass-card-dark rounded-2xl p-3 animate-float shadow-xl">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center shadow-md">
+                    <Gift className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-gray-900 text-xs font-bold">Gift Redeemed</p>
+                    <p className="text-gray-500 text-[11px]">Screen guard • ₹199</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <p className="text-white/30 text-sm">
-            &copy; 2026 AtoZ Mobile Repairing Center
-          </p>
+          {/* Footer */}
+          <div className="flex items-center justify-between">
+            <p className="text-white/30 text-xs">&copy; 2026 AtoZ Mobile Repairing Center</p>
+            <div className="flex items-center gap-2 text-white/40 text-xs">
+              <Shield className="w-3.5 h-3.5" />
+              <span>Secure &amp; Trusted</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Right Side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-8"
-        style={{ background: "#F7F8FC" }}
-      >
-        {/* Mobile Logo */}
-        <div className="lg:hidden flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-purple-700 flex items-center justify-center shadow-lg shadow-purple-200">
-            <Smartphone className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="font-bold text-lg text-gray-900" style={{ fontFamily: "var(--font-poppins)" }}>AtoZ</h1>
-            <p className="text-gray-400 text-xs font-medium -mt-0.5">Mobile Repairing Center</p>
-          </div>
-        </div>
+      {/* ============ RIGHT: Login form ============ */}
+      <div className="w-full lg:w-[48%] flex items-center justify-center p-6 sm:p-10 relative overflow-hidden bg-[#F7F8FC]">
+        {/* Soft decorative blob behind form */}
+        <div
+          className="absolute -top-32 -right-32 w-[420px] h-[420px] rounded-full pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(112,71,235,0.08) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-40 -left-40 w-[380px] h-[380px] rounded-full pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(59,130,246,0.07) 0%, transparent 70%)",
+          }}
+        />
 
-        <div className="w-full max-w-[420px]">
-          {/* Header */}
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-1.5" style={{ fontFamily: "var(--font-poppins)" }}>
-              Welcome back 👋
-            </h2>
-            <p className="text-gray-500 text-sm">
-              Sign in to your shop admin panel
-            </p>
+        <div className="w-full max-w-[400px] relative z-10">
+          {/* Mobile logo (lg:hidden context) */}
+          <div className="lg:hidden flex items-center gap-3 mb-8">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center shadow-lg shadow-purple-300/50">
+              <Smartphone className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="font-extrabold text-xl text-gray-900" style={{ fontFamily: "var(--font-poppins)" }}>
+                AtoZ
+              </h1>
+              <p className="text-gray-400 text-[10px] font-semibold tracking-[0.15em] uppercase -mt-0.5">
+                Mobile Repairing Center
+              </p>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div className="bg-red-50 border border-red-100 text-red-600 text-sm p-3.5 rounded-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-                <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                  <span className="text-xs font-bold text-red-500">!</span>
+          {/* Card */}
+          <div className="bg-white rounded-3xl shadow-xl shadow-gray-300/30 border border-gray-100 p-7 sm:p-8">
+            <div className="mb-7">
+              <div className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-600 text-xs font-bold px-3 py-1.5 rounded-full mb-4">
+                <Sparkles className="w-3.5 h-3.5" />
+                Shop Admin Portal
+              </div>
+              <h2
+                className="text-[1.65rem] font-extrabold text-gray-900 mb-1.5"
+                style={{ fontFamily: "var(--font-poppins)" }}
+              >
+                Welcome back 👋
+              </h2>
+              <p className="text-gray-500 text-sm">
+                Sign in to manage your shop &amp; loyalty program
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {error && (
+                <div className="bg-red-50 border border-red-100 text-red-600 text-sm p-3.5 rounded-2xl flex items-center gap-2.5 animate-slide-down">
+                  <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                    <span className="text-xs font-bold text-red-500">!</span>
+                  </div>
+                  {error}
                 </div>
-                {error}
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="mobile" className="text-sm font-medium text-gray-700">
-                Mobile Number
-              </Label>
-              <div className="relative group">
-                <Phone className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-                <Input
-                  id="mobile"
-                  type="tel"
-                  placeholder="+91 98765 43210"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  className="pl-11 h-12 rounded-xl border-gray-200 bg-white text-sm
-                    focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10
-                    transition-all duration-200 hover:border-gray-300"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium text-gray-700">
-                Password
-              </Label>
-              <div className="relative group">
-                <Lock className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-11 h-12 rounded-xl border-gray-200 bg-white text-sm
-                    focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10
-                    transition-all duration-200 hover:border-gray-300"
-                  required
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full h-12 rounded-xl text-white font-semibold text-sm
-                bg-gradient-to-r from-purple-600 to-purple-700
-                hover:from-purple-700 hover:to-purple-800
-                shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/30
-                transition-all duration-200 active:scale-[0.98]"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                  Signing in...
-                </span>
-              ) : (
-                "Sign In"
               )}
-            </Button>
-          </form>
 
-          {/* Divider */}
-          <div className="relative my-7">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-[#F7F8FC] px-3 text-gray-400 font-medium">
-                New to AtoZ Loyalty?
-              </span>
-            </div>
+              <div className="space-y-2">
+                <Label htmlFor="mobile" className="text-[13px] font-semibold text-gray-700">
+                  Mobile Number
+                </Label>
+                <div className="relative group">
+                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
+                  <Input
+                    id="mobile"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="84520 84924"
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    className="pl-11 h-12 rounded-xl border-gray-200 bg-gray-50/50 text-sm font-medium
+                      focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/10
+                      transition-all duration-200 hover:border-gray-300"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-[13px] font-semibold text-gray-700">
+                    Password
+                  </Label>
+                </div>
+                <div className="relative group">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 group-focus-within:text-purple-500 transition-colors" />
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-11 h-12 rounded-xl border-gray-200 bg-gray-50/50 text-sm
+                      focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/10
+                      transition-all duration-200 hover:border-gray-300"
+                    required
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full h-12 rounded-xl text-white font-bold text-sm
+                  bg-gradient-to-r from-[#7047EB] to-[#3B82F6]
+                  hover:from-[#5a3ad4] hover:to-[#2563eb]
+                  shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/35
+                  transition-all duration-200 active:scale-[0.98]"
+                disabled={loading}
+              >
+                {loading ? (
+                  <span className="flex items-center gap-2">
+                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Signing in...
+                  </span>
+                ) : (
+                  <span className="flex items-center justify-center gap-2">
+                    Sign In
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                )}
+              </Button>
+            </form>
+
+            {/* Register */}
+            <Link href="/register" className="block mt-6">
+              <Button
+                variant="outline"
+                className="w-full h-12 rounded-xl text-sm font-semibold text-gray-600 border-gray-200 bg-white
+                  hover:border-purple-300 hover:bg-purple-50/60 hover:text-purple-700
+                  transition-all duration-200"
+              >
+                <Smartphone className="w-4 h-4 mr-2" />
+                New shop? Register here
+              </Button>
+            </Link>
           </div>
 
-          {/* Register CTA */}
-          <Link href="/register" className="block">
-            <Button
-              variant="outline"
-              className="w-full h-12 rounded-xl text-sm font-semibold text-gray-700 border-gray-200
-                hover:border-purple-300 hover:bg-purple-50/50 hover:text-purple-700
-                transition-all duration-200"
-            >
-              <Smartphone className="w-4 h-4 mr-2" />
-              Register Your Shop
-            </Button>
-          </Link>
-
-          {/* Demo box */}
-          <div className="mt-8 p-4 bg-gray-50/80 rounded-xl border border-gray-100">
-            <p className="text-xs font-semibold text-gray-500 mb-2.5 uppercase tracking-wider">Quick Demo</p>
-            <div className="space-y-1.5 text-xs text-gray-500">
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                <span>Super Admin — <span className="font-mono text-gray-600">+91 9876543210</span> / <span className="font-mono text-gray-600">admin123</span></span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-                <span>Shop Admin — <span className="font-mono text-gray-600">+91 9876543211</span> / <span className="font-mono text-gray-600">shop123</span></span>
-              </div>
+          {/* Demo accounts */}
+          <div className="mt-5 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <p className="text-[11px] font-bold text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              Quick demo — tap to fill
+            </p>
+            <div className="space-y-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.label}
+                  type="button"
+                  onClick={() => fillDemo(acc)}
+                  className="w-full flex items-center justify-between gap-2 p-3 rounded-xl border border-gray-100 bg-gray-50/60
+                    hover:border-purple-200 hover:bg-purple-50/60 transition-all duration-150 text-left group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className={`w-2 h-2 rounded-full ${acc.dot}`} />
+                    <div>
+                      <p className="text-xs font-bold text-gray-800">{acc.label}</p>
+                      <p className="text-[11px] text-gray-500 font-mono">
+                        {acc.mobile} · {acc.password}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-purple-500 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              ))}
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { db } from "@/lib/db";
+import { normalizeMobile } from "@/lib/utils";
 import bcrypt from "bcryptjs";
 
 export const { handlers, auth } = NextAuth({
@@ -12,16 +13,18 @@ export const { handlers, auth } = NextAuth({
       },
       authorize: async (credentials) => {
         try {
-          const mobile = credentials?.mobile as string;
-          const password = credentials?.password as string;
+          const rawMobile = (credentials?.mobile as string) || "";
+          const password = (credentials?.password as string) || "";
 
-          if (!mobile || !password) {
+          if (!rawMobile || !password) {
             return null;
           }
 
-          const admin = db.prepare(
+          const mobile = normalizeMobile(rawMobile);
+
+          const admin = (await db.prepare(
             "SELECT id, shop_id, mobile, password_hash, name, role FROM admin_users WHERE mobile = ? AND is_active = 1"
-          ).get(mobile) as any;
+          ).get(mobile)) as any;
 
           if (!admin) {
             return null;

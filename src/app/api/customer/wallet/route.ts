@@ -9,8 +9,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "customerId required" }, { status: 400 });
   }
 
-  const wallet = db.prepare("SELECT * FROM loyalty_wallets WHERE customer_id = ?").get(customerId) as any;
-  const transactions = db.prepare(
+  const wallet = await db.prepare("SELECT * FROM loyalty_wallets WHERE customer_id = ?").get(customerId) as any;
+  const transactions = await db.prepare(
     "SELECT * FROM loyalty_point_transactions WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
   ).all(customerId);
 
