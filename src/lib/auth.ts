@@ -70,4 +70,6 @@ export const { handlers, auth } = NextAuth({
   },
   session: { strategy: "jwt" },
   secret: process.env.AUTH_SECRET,
+  // App runs behind nginx (reverse proxy) — trust the incoming Host header
+  trustHost: true,
 });
