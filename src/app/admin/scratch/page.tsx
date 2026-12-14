@@ -302,7 +302,7 @@ export default function ScratchPage() {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
                 className="py-3"
-                placeholder="e.g., Bonus Points, Free Screen Guard"
+                placeholder="e.g., Bonus Points, Free Gift Card"
               />
             </div>
             <div className="space-y-2">
@@ -339,7 +339,7 @@ export default function ScratchPage() {
                 onChange={(e) => setForm({ ...form, reward_value: e.target.value })}
                 required
                 className="py-3"
-                placeholder={form.reward_type === "points" ? "50" : "Free Screen Guard"}
+                placeholder={form.reward_type === "points" ? "50" : "Free Gift Card"}
               />
             </div>
             <div className="space-y-2">

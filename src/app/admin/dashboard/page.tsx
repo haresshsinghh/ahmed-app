@@ -18,7 +18,7 @@ import {
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
     totalCustomers: 0,
-    totalRepairs: 0,
+    totalTransactions: 0,
     totalRevenue: 0,
     totalPointsDistributed: 0,
     totalScratchCards: 0,
@@ -41,7 +41,16 @@ export default function AdminDashboard() {
           txnsRes.json(),
           redRes.json(),
         ]);
-        setStats(statsData);
+        const s = statsData?.summary || {};
+        setStats({
+          totalCustomers: s.total_customers || 0,
+          totalTransactions: s.total_transactions || 0,
+          totalRevenue: s.total_revenue || 0,
+          totalPointsDistributed: s.total_points_issued || 0,
+          totalScratchCards: s.total_scratch_cards || 0,
+          totalGiftsRedeemed: s.total_gifts_redeemed || 0,
+          pendingRedemptions: Array.isArray(redData) ? redData.length : 0,
+        });
         setRecentTransactions((txnsData || []).slice(0, 5));
         setPendingRedemptions((redData || []).slice(0, 5));
         setLoading(false);
@@ -66,8 +75,8 @@ export default function AdminDashboard() {
       iconColor: "text-[#7047EB]",
     },
     {
-      title: "Total Repairs",
-      value: stats.totalRepairs,
+      title: "Total Transactions",
+      value: stats.totalTransactions,
       icon: Wrench,
       iconBg: "bg-[#EAF3FF]",
       iconColor: "text-[#3B82F6]",
@@ -171,20 +180,20 @@ export default function AdminDashboard() {
 
       {/* Two Column Sections */}
       <div className="grid md:grid-cols-2 gap-6">
-        {/* Recent Repairs */}
+        {/* Recent Transactions */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] flex items-center justify-center flex-shrink-0">
               <WrenchIcon size={20} className="text-[#3B82F6]" />
             </div>
             <h3 className="font-semibold text-gray-900 text-lg">
-              Recent Repairs
+              Recent Transactions
             </h3>
           </div>
           <div className="divide-y divide-gray-50">
             {recentTransactions.length === 0 ? (
               <p className="p-6 text-center text-gray-400">
-                Abhi koi repair nahi hua
+                Abhi koi transaction nahi hua
               </p>
             ) : (
               recentTransactions.map((txn: any) => (

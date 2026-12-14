@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       UPDATE customers SET total_repairs = total_repairs + 1, total_spent = total_spent + ?, updated_at = datetime('now') WHERE id = ?
     `).run(finalAmount, customer.id);
 
-    const invoiceNumber = `QF-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
+    const invoiceNumber = `GX-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
     const transactionId = uuidv4();
     await db.prepare(`
       INSERT INTO repair_transactions (id, shop_id, customer_id, invoice_number, mobile_brand, mobile_model, repair_description, repair_charges, discount, final_amount, payment_mode)

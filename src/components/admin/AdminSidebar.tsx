@@ -6,14 +6,14 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Users,
-  Wrench,
+  Receipt,
   Ticket,
   Gift,
   ClipboardList,
   BarChart3,
   Settings,
   LogOut,
-  Smartphone,
+  Store,
   Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import { useState } from "react";
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/transactions", label: "New Repair", icon: Wrench },
+  { href: "/admin/transactions", label: "New Transaction", icon: Receipt },
   { href: "/admin/scratch", label: "Scratch Cards", icon: Ticket },
   { href: "/admin/gifts", label: "Gifts & Rewards", icon: Gift },
   { href: "/admin/redemptions", label: "Gift Requests", icon: ClipboardList },
@@ -92,10 +92,10 @@ export default function AdminSidebar() {
       {/* Logo Area */}
       <div className="flex items-center gap-3 px-5 py-5">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center flex-shrink-0">
-          <Smartphone className="w-5 h-5 text-white" />
+          <Store className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-gray-900 font-bold text-xl leading-tight">AtoZ</h1>
+          <h1 className="text-gray-900 font-bold text-xl leading-tight">Guppshup</h1>
           <p className="text-gray-400 text-[11px] leading-tight">Loyalty Manager</p>
         </div>
       </div>
@@ -122,9 +122,9 @@ export default function AdminSidebar() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-white border-b border-gray-100 shadow-sm">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center">
-            <Smartphone className="w-4 h-4 text-white" />
+            <Store className="w-4 h-4 text-white" />
           </div>
-          <span className="text-gray-900 font-bold text-lg">AtoZ</span>
+          <span className="text-gray-900 font-bold text-lg">Guppshup</span>
         </div>
         <button
           onClick={() => setMobileOpen(true)}

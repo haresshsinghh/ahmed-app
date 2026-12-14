@@ -89,7 +89,7 @@ export default function ReportsPage() {
                 <Users className="w-6 h-6 text-[#7047EB]" />
               </div>
               <p className="text-sm text-gray-500 mb-1">Total Customers</p>
-              <p className="text-2xl font-bold text-gray-900">{data.total_customers || 0}</p>
+              <p className="text-2xl font-bold text-gray-900">{data?.summary?.total_customers || 0}</p>
             </div>
 
             {/* Total Repairs */}
@@ -97,8 +97,8 @@ export default function ReportsPage() {
               <div className="w-12 h-12 rounded-xl bg-[#EAF3FF] flex items-center justify-center mb-4">
                 <Wrench className="w-6 h-6 text-blue-600" />
               </div>
-              <p className="text-sm text-gray-500 mb-1">Total Repairs</p>
-              <p className="text-2xl font-bold text-gray-900">{data.total_repairs || 0}</p>
+              <p className="text-sm text-gray-500 mb-1">Total Transactions</p>
+              <p className="text-2xl font-bold text-gray-900">{data?.summary?.total_transactions || 0}</p>
             </div>
 
             {/* Total Revenue */}
@@ -108,7 +108,7 @@ export default function ReportsPage() {
               </div>
               <p className="text-sm text-gray-500 mb-1">Total Revenue</p>
               <p className="text-2xl font-bold text-gray-900">
-                Rs.{Number(data.total_revenue || 0).toLocaleString()}
+                Rs.{Number(data?.summary?.total_revenue || 0).toLocaleString()}
               </p>
             </div>
 
@@ -119,13 +119,13 @@ export default function ReportsPage() {
               </div>
               <p className="text-sm text-gray-500 mb-1">Points Distributed</p>
               <p className="text-2xl font-bold text-gray-900">
-                {data.total_points || 0}
+                {data?.summary?.total_points_issued || 0}
               </p>
             </div>
           </div>
 
           {/* Chart Section */}
-          {data.chart_data && data.chart_data.length > 0 && (
+          {data?.dailyRevenue && data.dailyRevenue.length > 0 && (
             <Card className="border-0 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-xl">
@@ -135,10 +135,10 @@ export default function ReportsPage() {
               <CardContent>
                 <div className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.chart_data}>
+                    <BarChart data={data.dailyRevenue}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                       <XAxis
-                        dataKey="label"
+                        dataKey="transaction_date"
                         tick={{ fontSize: 12 }}
                         stroke="#9ca3af"
                       />

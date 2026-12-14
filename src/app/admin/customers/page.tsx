@@ -260,7 +260,7 @@ export default function CustomersPage() {
                 <div className="bg-purple-50 text-purple-700 rounded-xl px-3 py-2 text-sm flex items-center gap-1.5">
                   <Wrench className="w-4 h-4" />
                   <span className="font-semibold">{customer.total_repairs}</span>
-                  <span className="opacity-80">Repairs</span>
+                  <span className="opacity-80">Visits</span>
                 </div>
                 <div className="bg-green-50 text-green-700 rounded-xl px-3 py-2 text-sm flex items-center gap-1.5">
                   <IndianRupee className="w-4 h-4" />
@@ -378,7 +378,7 @@ export default function CustomersPage() {
                     <p className="text-2xl font-bold text-green-700">
                       {selectedCustomer.total_repairs}
                     </p>
-                    <p className="text-xs text-green-600 mt-1">Total Repairs</p>
+                    <p className="text-xs text-green-600 mt-1">Total Visits</p>
                   </div>
                   <div className="bg-orange-50 rounded-xl p-4 text-center">
                     <p className="text-2xl font-bold text-orange-700">
@@ -388,14 +388,14 @@ export default function CustomersPage() {
                   </div>
                 </div>
 
-                {/* Repair History */}
+                {/* Transaction History */}
                 <div>
                   <h3 className="font-semibold text-gray-900 text-lg mb-3">
-                    Repair History
+                    Transaction History
                   </h3>
                   {!customerDetails?.transactions?.length ? (
                     <p className="text-gray-500 text-center py-6">
-                      Abhi koi repair history nahi
+                      Abhi koi transaction history nahi
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -409,7 +409,7 @@ export default function CustomersPage() {
                               {tx.invoice_number}
                             </p>
                             <p className="text-sm text-gray-500">
-                              {tx.repair_description || "General Repair"}
+                              {tx.repair_description || "General"}
                             </p>
                           </div>
                           <div className="text-right">

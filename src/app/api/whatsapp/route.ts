@@ -39,13 +39,13 @@ Thank you for visiting us!
 *Customer:* ${transaction.customer_name}
 *Mobile:* ${transaction.mobile}
 
-*Repair Details:*
-${transaction.repair_description}
+*Details:*
+${transaction.repair_description || "—"}
 Brand: ${transaction.mobile_brand || 'N/A'}
 Model: ${transaction.mobile_model || 'N/A'}
 
 *Charges:*
-Repair: Rs.${transaction.repair_charges}
+Amount: Rs.${transaction.repair_charges}
 Discount: Rs.${transaction.discount}
 *Total: Rs.${transaction.final_amount}*
 Payment: ${transaction.payment_mode.toUpperCase()}

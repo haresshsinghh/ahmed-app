@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
+  Store,
   Smartphone,
   Users,
   Gift,
@@ -111,14 +112,14 @@ const features = [
   {
     icon: Users,
     title: "Customer Management",
-    description: "Customer profiles, mobile-based lookup aur poori repair history — ek jagah, organized.",
+    description: "Customer profiles, mobile-based lookup aur poori transaction history — ek jagah, organized.",
     bg: "bg-blue-50",
     iconColor: "text-blue-600",
   },
   {
     icon: Ticket,
     title: "Loyalty Rewards",
-    description: "Har repair par points automatic milein. Customer apne points se gifts redeem karein.",
+    description: "Har transaction par points automatic milein. Customer apne points se gifts redeem karein.",
     bg: "bg-purple-50",
     iconColor: "text-purple-600",
   },
@@ -132,7 +133,7 @@ const features = [
   {
     icon: BarChart3,
     title: "Smart Reports",
-    description: "Revenue, customers aur repair trends ke detailed analytics se business ko grow karein.",
+    description: "Revenue, customers aur sales trends ke detailed analytics se business ko grow karein.",
     bg: "bg-orange-50",
     iconColor: "text-orange-600",
   },
@@ -140,7 +141,7 @@ const features = [
 
 const steps = [
   { icon: Users, title: "Register Customer", desc: "Naam aur mobile number daalein. Existing customer automatic detect ho jata hai." },
-  { icon: Smartphone, title: "Process Repair", desc: "Repair details aur charges record karein. Points apne aap calculate hote hain." },
+  { icon: Store, title: "Record Sale", desc: "Transaction aur amount record karein. Points apne aap calculate hote hain." },
   { icon: Ticket, title: "Scratch & Win", desc: "Customer ko scratch card milti hai — bonus points ya prize ke saath." },
   { icon: Gift, title: "Redeem Rewards", desc: "Points se gifts redeem karke customer wapas aate rahein." },
 ];
@@ -162,9 +163,9 @@ const stats = [
 ];
 
 const testimonials = [
-  { name: "Rahul Sharma", shop: "Sharma Mobile Repair", text: "AtoZ Loyalty ke baad customer retention 40% badh gaya. Scratch cards ka toh dhamaka hai!", rating: 5 },
-  { name: "Priya Patel", shop: "QuickFix Electronics", text: "500+ customers ka intzamaab sab automated aur organized ho gaya. Zabardast system hai.", rating: 5 },
-  { name: "Amit Kumar", shop: "Kumar Service Center", text: "Meri shop ki sabse achi investment. Customer points paana aur gifts redeem karna bahut pyar karta hai.", rating: 5 },
+  { name: "Rahul Sharma", shop: "Sharma Auto Care", text: "Guppshup Loyalty ke baad customer retention 40% badh gaya. Scratch cards ka toh dhamaka hai!", rating: 5 },
+  { name: "Priya Patel", shop: "Bloom Beauty Salon", text: "500+ customers ka intzamaab sab automated aur organized ho gaya. Zabardast system hai.", rating: 5 },
+  { name: "Amit Kumar", shop: "Kumar Kirana Store", text: "Meri dukaan ki sabse achi investment. Customer points paana aur gifts redeem karna bahut pyar karta hai.", rating: 5 },
 ];
 
 const navItems = [
@@ -208,8 +209,8 @@ function PhoneMockup() {
             <p className="text-white/60 text-[11px] mt-4 mb-2">Recent Activity</p>
             <div className="space-y-2 flex-1">
               {[
-                { text: "Repair · ₹500", pts: "+25", up: true },
-                { text: "Redeemed · Screen Guard", pts: "-200", up: false },
+                { text: "Purchase · ₹500", pts: "+25", up: true },
+                { text: "Redeemed · Gift Card", pts: "-200", up: false },
                 { text: "Bonus Points", pts: "+50", up: true },
               ].map((a, i) => (
                 <div key={i} className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2.5">
@@ -283,10 +284,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center shadow-lg shadow-purple-500/25 group-hover:shadow-purple-500/40 transition-shadow">
-              <Smartphone className="w-5 h-5 text-white" />
+              <Store className="w-5 h-5 text-white" />
             </div>
             <span className="text-lg font-extrabold text-gray-900">
-              AtoZ <span className="text-[#7047EB]">Loyalty</span>
+              Guppshup <span className="text-[#7047EB]">Loyalty</span>
             </span>
           </Link>
 
@@ -365,7 +366,7 @@ export default function Home() {
               <Reveal>
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-100 text-purple-700 text-sm font-semibold mb-6">
                   <Sparkles className="w-4 h-4" />
-                  Trusted by 500+ Repair Shops
+                  Trusted by 500+ Businesses
                 </div>
               </Reveal>
 
@@ -385,8 +386,8 @@ export default function Home() {
 
               <Reveal delay={200}>
                 <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Complete CRM for mobile repair shops. Points, scratch cards aur customer
-                  relationships jo unhe wapas laayein.
+                  Complete loyalty platform for any business — shops, salons, cafes aur services.
+                  Points, scratch cards aur customer relationships jo unhe wapas laayein.
                 </p>
               </Reveal>
 
@@ -473,7 +474,7 @@ export default function Home() {
                 <span className="text-[#7047EB]">Grow</span>
               </h2>
               <p className="text-lg text-gray-500 max-w-2xl mx-auto">
-                Mobile repair shops ke liye powerful features, ek hi jagah.
+                Har business ke liye powerful loyalty features, ek hi jagah.
               </p>
             </div>
           </Reveal>
@@ -670,7 +671,7 @@ export default function Home() {
                   Ready to Transform Your Business?
                 </h2>
                 <p className="text-lg text-white/80 mb-8 max-w-xl mx-auto">
-                  Hundreds of repair shops already using AtoZ Loyalty. Aaj hi shuru karein!
+                  Hundreds of businesses already growing with Guppshup Loyalty. Aaj hi shuru karein!
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -712,10 +713,10 @@ export default function Home() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center">
-                <Smartphone className="w-4 h-4 text-white" />
+                <Store className="w-4 h-4 text-white" />
               </div>
               <span className="font-extrabold text-gray-900">
-                AtoZ <span className="text-[#7047EB]">Loyalty</span>
+                Guppshup <span className="text-[#7047EB]">Loyalty</span>
               </span>
             </div>
 
@@ -727,7 +728,7 @@ export default function Home() {
               ))}
             </div>
 
-            <p className="text-sm text-gray-400">AtoZ Mobile Repairing Center</p>
+            <p className="text-sm text-gray-400">A white-label loyalty platform by Guppshup</p>
           </div>
         </div>
       </footer>

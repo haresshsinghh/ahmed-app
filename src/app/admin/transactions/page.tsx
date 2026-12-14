@@ -184,7 +184,7 @@ export default function NewTransactionPage() {
             <CheckCircle className="w-10 h-10 text-green-600" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Ho gaya!</h1>
-          <p className="text-gray-500 mt-1">Naya repair entry complete</p>
+          <p className="text-gray-500 mt-1">Naya transaction entry complete</p>
         </div>
 
         <Card className="border-0 shadow-sm mb-6">
@@ -226,7 +226,7 @@ export default function NewTransactionPage() {
             variant="outline"
             className="py-6 text-lg rounded-xl"
           >
-            Naya Repair
+            Naya Transaction
           </Button>
         </div>
       </div>
@@ -236,8 +236,8 @@ export default function NewTransactionPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Naya Repair Entry</h1>
-        <p className="text-gray-500 mt-1">Customer ka repair entry karein</p>
+        <h1 className="text-3xl font-bold text-gray-900">Naya Transaction</h1>
+        <p className="text-gray-500 mt-1">Customer ka sale ya service entry karein</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -304,61 +304,61 @@ export default function NewTransactionPage() {
           </CardContent>
         </Card>
 
-        {/* Device Section */}
+        {/* Product Details Section */}
         <Card className="border-0 shadow-sm">
           <CardHeader className="pb-4">
             <CardTitle className="text-xl flex items-center gap-2">
               <Smartphone className="w-5 h-5 text-blue-600" />
-              Mobile Details
+              Product / Item Details
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-base">Brand</Label>
+                <Label className="text-base">Product / Brand</Label>
                 <Input
                   value={form.mobileBrand}
                   onChange={(e) => handleChange("mobileBrand", e.target.value)}
                   className="py-3"
-                  placeholder="Samsung, Apple..."
+                  placeholder="Product ya brand ka naam..."
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-base">Model</Label>
+                <Label className="text-base">Model / Variant</Label>
                 <Input
                   value={form.mobileModel}
                   onChange={(e) => handleChange("mobileModel", e.target.value)}
                   className="py-3"
-                  placeholder="Galaxy S21, iPhone..."
+                  placeholder="Model ya variant..."
                 />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Repair Section */}
+        {/* Order Details Section */}
         <Card className="border-0 shadow-sm">
           <CardHeader className="pb-4">
             <CardTitle className="text-xl flex items-center gap-2">
               <Wrench className="w-5 h-5 text-orange-600" />
-              Repair Details
+              Order / Service Details
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-base">Kya problem hai?</Label>
+              <Label className="text-base">Kya kiya gaya?</Label>
               <Textarea
                 value={form.repairDescription}
                 onChange={(e) => handleChange("repairDescription", e.target.value)}
                 rows={2}
-                placeholder="Screen toot gaya, battery badalna..."
+                placeholder="Product/service ka brief description..."
                 className="text-base"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-base">Repair Charge (Rs.) *</Label>
+                <Label className="text-base">Charge (Rs.) *</Label>
                 <div className="relative">
                   <IndianRupee className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
                   <Input

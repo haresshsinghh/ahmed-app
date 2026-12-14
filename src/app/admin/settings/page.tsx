@@ -16,6 +16,8 @@ import {
   Sparkles,
   IndianRupee,
   Phone,
+  Palette,
+  Image as ImageIcon,
 } from "lucide-react";
 
 async function apiFetch(path: string, options?: RequestInit) {
@@ -44,9 +46,14 @@ export default function SettingsPage() {
   const [minBillForScratch, setMinBillForScratch] = useState(100);
 
   // Shop Settings
-  const [shopName, setShopName] = useState("AtoZ Mobile Repairing Center");
+  const [shopName, setShopName] = useState("");
   const [shopAddress, setShopAddress] = useState("");
   const [shopPhone, setShopPhone] = useState("");
+
+  // Branding (shown on the customer-facing side)
+  const [logoUrl, setLogoUrl] = useState("");
+  const [primaryColor, setPrimaryColor] = useState("#7047EB");
+  const [secondaryColor, setSecondaryColor] = useState("#3B82F6");
 
   useEffect(() => {
     loadSettings();
@@ -59,6 +66,17 @@ export default function SettingsPage() {
         setPointsEnabled(!!data.is_enabled);
         setPointsPerRupee(data.points_per_rupee || 1);
         setMinAmount(data.min_amount_for_points || 0);
+      }
+    } catch {}
+    try {
+      const shop = await apiFetch("/api/shop");
+      if (shop) {
+        setShopName(shop.name || "");
+        setShopAddress(shop.address || "");
+        setShopPhone(shop.phone || "");
+        setLogoUrl(shop.logo_url || "");
+        setPrimaryColor(shop.primary_color || "#7047EB");
+        setSecondaryColor(shop.secondary_color || "#3B82F6");
       }
     } catch {}
   };
@@ -105,6 +123,30 @@ export default function SettingsPage() {
     }
   };
 
+  const saveShopInfo = async () => {
+    setSaving(true);
+    setMessage(null);
+    try {
+      await apiFetch("/api/shop", {
+        method: "POST",
+        body: JSON.stringify({
+          name: shopName,
+          address: shopAddress,
+          phone: shopPhone,
+          logo_url: logoUrl,
+          primary_color: primaryColor,
+          secondary_color: secondaryColor,
+        }),
+      });
+      setMessage({ type: "success", text: "Shop & brand settings saved! Customer side par ab aapka naam aur colors dikhenge." });
+      setTimeout(() => setMessage(null), 3000);
+    } catch (e: any) {
+      setMessage({ type: "error", text: e.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -141,7 +183,7 @@ export default function SettingsPage() {
             <div>
               <p className="text-base font-medium text-gray-900">Points Enable Karein</p>
               <p className="text-sm text-gray-500 mt-0.5">
-                Customer ko repair par points milenge
+                Customer ko har transaction par points milenge
               </p>
             </div>
             <Switch
@@ -290,11 +332,80 @@ export default function SettingsPage() {
               />
             </div>
           </div>
+
+          {/* Branding — ye customer-facing side par dikhta hai */}
+          <div className="pt-4 border-t border-gray-100">
+            <div className="flex items-center gap-2 mb-4">
+              <Palette className="w-4 h-4 text-[#7047EB]" />
+              <p className="text-sm font-semibold text-gray-700">Customer-Facing Brand</p>
+              <span className="text-xs text-gray-400">(ye aapke customers ko dikhega)</span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label className="text-sm">Logo URL</Label>
+                <div className="relative">
+                  <ImageIcon className="absolute left-4 top-3.5 w-4 h-4 text-gray-400" />
+                  <Input
+                    value={logoUrl}
+                    onChange={(e) => setLogoUrl(e.target.value)}
+                    className="pl-11"
+                    placeholder="https://…/logo.png"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center gap-3 rounded-xl border border-gray-200 p-2.5">
+                  <input
+                    type="color"
+                    value={primaryColor}
+                    onChange={(e) => setPrimaryColor(e.target.value)}
+                    className="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer"
+                  />
+                  <div>
+                    <p className="text-xs font-medium text-gray-700">Primary Color</p>
+                    <p className="text-[11px] text-gray-400 uppercase">{primaryColor}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 rounded-xl border border-gray-200 p-2.5">
+                  <input
+                    type="color"
+                    value={secondaryColor}
+                    onChange={(e) => setSecondaryColor(e.target.value)}
+                    className="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer"
+                  />
+                  <div>
+                    <p className="text-xs font-medium text-gray-700">Secondary Color</p>
+                    <p className="text-[11px] text-gray-400 uppercase">{secondaryColor}</p>
+                  </div>
+                </div>
+              </div>
+              {/* Live preview */}
+              <div>
+                <p className="text-xs font-medium text-gray-500 mb-2">Customer view preview</p>
+                <div
+                  className="rounded-xl p-4 text-white"
+                  style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-sm">
+                      {(shopName.trim().charAt(0) || "B").toUpperCase()}
+                    </div>
+                    <span className="font-bold text-sm">{shopName || "Aapka Business Naam"}</span>
+                  </div>
+                  <p className="text-[11px] opacity-80 mt-2">Powered by Guppshup Loyalty</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <Button
+            onClick={saveShopInfo}
+            disabled={saving}
             className="bg-[#3B82F6] hover:bg-[#2563eb] gap-2 py-3 px-6 rounded-xl"
           >
             <Save className="w-4 h-4" />
-            Shop Info Save Karein
+            {saving ? "Save ho raha hai..." : "Shop & Brand Save Karein"}
           </Button>
         </CardContent>
       </Card>

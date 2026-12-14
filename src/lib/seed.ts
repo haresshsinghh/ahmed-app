@@ -30,7 +30,7 @@ if (!DATABASE_URL) {
 const pool = new Pool({ connectionString: DATABASE_URL });
 
 async function main() {
-  console.log('Seeding AtoZ Loyalty in Postgres...');
+  console.log('Seeding Guppshup Loyalty in Postgres...');
 
   // ============ Schema (idempotent) ============
   await pool.query(`
@@ -245,7 +245,7 @@ async function main() {
 
     await pool.query(
       'INSERT INTO shops (id, name, address, phone) VALUES ($1, $2, $3, $4)',
-      [shopId, 'AtoZ Demo Shop', '123 Main Street, Mumbai', '+91 9876543210']
+      [shopId, 'Guppshup Demo Business', '123 Main Street, Mumbai', '+91 9876543210']
     );
 
     await pool.query(
@@ -265,8 +265,8 @@ async function main() {
     const rewards = [
       { id: 'reward_001', name: 'Bonus Points', description: 'Get extra bonus points on your next visit', reward_type: 'points', reward_value: '50', probability: 40 },
       { id: 'reward_002', name: 'Lucky 100', description: '100 bonus points added to your wallet', reward_type: 'points', reward_value: '100', probability: 25 },
-      { id: 'reward_003', name: 'Free Screen Guard', description: 'Get a free screen guard on your next repair', reward_type: 'gift_coupon', reward_value: 'Free Screen Guard', probability: 15 },
-      { id: 'reward_004', name: '10% Discount', description: 'Get 10% discount on your next repair bill', reward_type: 'gift_coupon', reward_value: '10% Off Next Repair', probability: 10 },
+      { id: 'reward_003', name: 'Free Gift Card', description: 'Get a free gift card on your next visit', reward_type: 'gift_coupon', reward_value: 'Free Gift Card', probability: 15 },
+      { id: 'reward_004', name: '10% Discount', description: 'Get 10% discount on your next bill', reward_type: 'gift_coupon', reward_value: '10% Off Next Visit', probability: 10 },
       { id: 'reward_005', name: 'Try Again', description: 'Better luck next time! Keep visiting.', reward_type: 'none', reward_value: 'No Reward', probability: 10 },
     ];
 
@@ -317,14 +317,14 @@ async function main() {
     }
 
     const transactions = [
-      { id: 'txn_001', customer_id: 'cust_001', invoice: 'QF-2025-000001', brand: 'Samsung', model: 'Galaxy S21', desc: 'Screen replacement', charges: 1200, discount: 0, final: 1200, points: 1200 },
-      { id: 'txn_002', customer_id: 'cust_002', invoice: 'QF-2025-000002', brand: 'Apple', model: 'iPhone 13', desc: 'Battery replacement', charges: 800, discount: 100, final: 700, points: 700 },
-      { id: 'txn_003', customer_id: 'cust_003', invoice: 'QF-2025-000003', brand: 'Xiaomi', model: 'Redmi Note 12', desc: 'Charging port repair', charges: 500, discount: 0, final: 500, points: 500 },
-      { id: 'txn_004', customer_id: 'cust_001', invoice: 'QF-2025-000004', brand: 'Samsung', model: 'Galaxy S21', desc: 'Back cover replacement', charges: 600, discount: 50, final: 550, points: 550 },
-      { id: 'txn_005', customer_id: 'cust_004', invoice: 'QF-2025-000005', brand: 'OnePlus', model: 'Nord 3', desc: 'Display replacement', charges: 1500, discount: 0, final: 1500, points: 1500 },
-      { id: 'txn_006', customer_id: 'cust_005', invoice: 'QF-2025-000006', brand: 'Apple', model: 'iPhone 12', desc: 'Speaker repair', charges: 400, discount: 0, final: 400, points: 400 },
-      { id: 'txn_007', customer_id: 'cust_002', invoice: 'QF-2025-000007', brand: 'Samsung', model: 'Galaxy A54', desc: 'Camera module repair', charges: 900, discount: 0, final: 900, points: 900 },
-      { id: 'txn_008', customer_id: 'cust_003', invoice: 'QF-2025-000008', brand: 'Realme', model: 'Realme 11 Pro', desc: 'Software issue fix', charges: 300, discount: 0, final: 300, points: 300 },
+      { id: 'txn_001', customer_id: 'cust_001', invoice: 'GX-2025-000001', brand: 'Samsung', model: 'Galaxy S21', desc: 'Screen replacement', charges: 1200, discount: 0, final: 1200, points: 1200 },
+      { id: 'txn_002', customer_id: 'cust_002', invoice: 'GX-2025-000002', brand: 'Apple', model: 'iPhone 13', desc: 'Battery replacement', charges: 800, discount: 100, final: 700, points: 700 },
+      { id: 'txn_003', customer_id: 'cust_003', invoice: 'GX-2025-000003', brand: 'Xiaomi', model: 'Redmi Note 12', desc: 'Charging port repair', charges: 500, discount: 0, final: 500, points: 500 },
+      { id: 'txn_004', customer_id: 'cust_001', invoice: 'GX-2025-000004', brand: 'Samsung', model: 'Galaxy S21', desc: 'Back cover replacement', charges: 600, discount: 50, final: 550, points: 550 },
+      { id: 'txn_005', customer_id: 'cust_004', invoice: 'GX-2025-000005', brand: 'OnePlus', model: 'Nord 3', desc: 'Display replacement', charges: 1500, discount: 0, final: 1500, points: 1500 },
+      { id: 'txn_006', customer_id: 'cust_005', invoice: 'GX-2025-000006', brand: 'Apple', model: 'iPhone 12', desc: 'Speaker repair', charges: 400, discount: 0, final: 400, points: 400 },
+      { id: 'txn_007', customer_id: 'cust_002', invoice: 'GX-2025-000007', brand: 'Samsung', model: 'Galaxy A54', desc: 'Camera module repair', charges: 900, discount: 0, final: 900, points: 900 },
+      { id: 'txn_008', customer_id: 'cust_003', invoice: 'GX-2025-000008', brand: 'Realme', model: 'Realme 11 Pro', desc: 'Software issue fix', charges: 300, discount: 0, final: 300, points: 300 },
     ];
 
     for (const t of transactions) {
@@ -362,7 +362,7 @@ async function main() {
     let shopRow = (await pool.query("SELECT id FROM shops LIMIT 1")).rows[0];
     if (!shopRow) {
       await pool.query(
-        "INSERT INTO shops (id, name, address, phone) VALUES ('shop_demo_001', 'AtoZ Demo Shop', '123 Main Street, Mumbai', '+91 9876543210') ON CONFLICT (id) DO NOTHING"
+        "INSERT INTO shops (id, name, address, phone) VALUES ('shop_demo_001', 'Guppshup Demo Business', '123 Main Street, Mumbai', '+91 9876543210') ON CONFLICT (id) DO NOTHING"
       );
       shopRow = { id: 'shop_demo_001' };
     }

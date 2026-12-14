@@ -15,7 +15,7 @@ import {
   Menu,
   X,
   LogOut,
-  Smartphone,
+  Store,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useSession } from "next-auth/react";
@@ -85,10 +85,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center justify-between mb-8">
             <Link href="/admin/dashboard" className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                <Smartphone className="w-5 h-5 text-white" />
+                <Store className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-white font-bold text-sm">AtoZ</div>
+                <div className="text-white font-bold text-sm">Guppshup</div>
                 <div className="text-white/70 text-xs">Loyalty Panel</div>
               </div>
             </Link>
@@ -113,7 +113,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="absolute bottom-0 left-0 right-0 p-4">
           <div className="bg-white/10 rounded-xl p-3 mb-3">
             <div className="flex items-center gap-2">
-              <Smartphone size={16} className="text-white/80" />
+              <Store size={16} className="text-white/80" />
               <span className="text-white/90 text-xs font-medium truncate">{(session?.user as any)?.name || "Shop Admin"}</span>
             </div>
             <p className="text-white/50 text-xs mt-1">{(session?.user as any)?.mobile}</p>

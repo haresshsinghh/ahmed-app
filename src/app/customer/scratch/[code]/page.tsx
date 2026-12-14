@@ -86,7 +86,7 @@ export default function CustomerScratchPage() {
             <span className="text-white text-sm font-medium">Congratulations!</span>
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Scratch & Win!</h1>
-          <p className="text-white/70">You earned a scratch card for your recent repair</p>
+          <p className="text-white/70">You earned a scratch card for your recent purchase</p>
         </div>
 
         {/* Scratch Card */}

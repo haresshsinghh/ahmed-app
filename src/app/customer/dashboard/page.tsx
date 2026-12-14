@@ -5,14 +5,69 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   User, Star, Ticket, Gift, ArrowRight, Phone, LogIn, Wallet,
-  TrendingUp, Award, Clock, ChevronRight
+  TrendingUp, Award, Clock, ChevronRight, Store
 } from "lucide-react";
+
+type Shop = {
+  name: string;
+  primary_color: string;
+  secondary_color: string;
+  accent_color: string;
+  phone: string;
+  logo_url: string;
+  address: string;
+};
+
+// Default Guppshup brand when a client hasn't set their colors yet
+const FALLBACK_SHOP: Shop = {
+  name: "Guppshup Loyalty",
+  primary_color: "#7047EB",
+  secondary_color: "#3B82F6",
+  accent_color: "",
+  phone: "",
+  logo_url: "",
+  address: "",
+};
+
+function brandGradient(shop: Shop) {
+  const a = shop.primary_color || "#7047EB";
+  const b = shop.secondary_color || "#3B82F6";
+  return `linear-gradient(135deg, ${a} 0%, ${b} 100%)`;
+}
+
+function ShopMark({ shop, size = 32 }: { shop: Shop; size?: number }) {
+  if (shop.logo_url) {
+    return (
+      <img
+        src={shop.logo_url}
+        alt={shop.name}
+        style={{ width: size, height: size }}
+        className="rounded-lg object-cover"
+      />
+    );
+  }
+  const initial = shop.name.trim().charAt(0).toUpperCase() || "G";
+  return (
+    <div
+      className="rounded-lg flex items-center justify-center text-white font-bold"
+      style={{
+        width: size,
+        height: size,
+        background: brandGradient(shop),
+        fontSize: size * 0.42,
+      }}
+    >
+      {initial}
+    </div>
+  );
+}
 
 function CustomerLookupInner() {
   const [mobile, setMobile] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [customer, setCustomer] = useState<any>(null);
+  const [shop, setShop] = useState<Shop>(FALLBACK_SHOP);
   const [wallet, setWallet] = useState<any>(null);
   const [history, setHistory] = useState<any[]>([]);
 
@@ -28,6 +83,7 @@ function CustomerLookupInner() {
       const data = await res.json();
       if (data.exists) {
         setCustomer(data.customer);
+        if (data.shop) setShop(data.shop);
         setWallet(data.wallet);
         const txnRes = await fetch(`/api/customer/wallet?customerId=${data.customer.id}`);
         const txnData = await txnRes.json();
@@ -41,28 +97,36 @@ function CustomerLookupInner() {
     setLoading(false);
   };
 
+  const grad = brandGradient(shop);
+  const brand = shop.name;
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-              <span className="text-white font-bold text-sm">A</span>
-            </div>
-            <span className="font-bold text-gray-900">AtoZ Loyalty</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <ShopMark shop={shop} size={32} />
+            <span className="font-bold text-gray-900 truncate">{brand}</span>
           </div>
-          <Link href="/login" className="text-sm text-purple-600 font-medium">Admin Login</Link>
+          <Link href="/login" className="text-sm font-medium shrink-0" style={{ color: shop.primary_color || "#7047EB" }}>
+            Admin Login
+          </Link>
         </div>
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-6">
         {!customer ? (
           <div className="text-center py-12">
-            <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg"
+              style={{ background: grad }}
+            >
               <Phone size={32} className="text-white" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome!</h1>
-            <p className="text-gray-500 mb-8">Enter your registered mobile number to check your loyalty points</p>
+            <p className="text-gray-500 mb-8">
+              {brand} ke registered mobile number se apne loyalty points dekhein
+            </p>
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
               <input
@@ -70,12 +134,15 @@ function CustomerLookupInner() {
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
                 placeholder="Enter mobile number"
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-center text-lg font-medium tracking-wider focus:outline-none focus:ring-2 focus:ring-purple-500 mb-4"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-center text-lg font-medium tracking-wider focus:outline-none mb-4"
+                onFocus={(e) => (e.target.style.boxShadow = `0 0 0 4px ${(shop.primary_color || "#7047EB")}20`)}
+                onBlur={(e) => (e.target.style.boxShadow = "0")}
               />
               <button
                 onClick={handleLookup}
                 disabled={loading || mobile.length < 10}
-                className="w-full gradient-primary text-white py-3.5 rounded-xl font-semibold hover:opacity-90 transition disabled:opacity-50 shadow-lg"
+                className="w-full text-white py-3.5 rounded-xl font-semibold disabled:opacity-50 shadow-lg transition hover:opacity-90"
+                style={{ background: grad }}
               >
                 {loading ? "Checking..." : "View My Points"}
               </button>
@@ -87,7 +154,10 @@ function CustomerLookupInner() {
             {/* Profile Card */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full gradient-primary flex items-center justify-center">
+                <div
+                  className="w-14 h-14 rounded-full flex items-center justify-center"
+                  style={{ background: grad }}
+                >
                   <User size={24} className="text-white" />
                 </div>
                 <div>
@@ -98,7 +168,10 @@ function CustomerLookupInner() {
             </div>
 
             {/* Points Wallet */}
-            <div className="gradient-primary rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+            <div
+              className="rounded-2xl p-6 text-white shadow-lg relative overflow-hidden"
+              style={{ background: grad }}
+            >
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
               <div className="relative">
                 <div className="flex items-center gap-2 mb-2">
@@ -129,8 +202,8 @@ function CustomerLookupInner() {
             {/* Quick Actions */}
             <div className="grid grid-cols-2 gap-3">
               <Link href={`/customer/dashboard?mobile=${customer.mobile}`} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3 hover:shadow-md transition">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
-                  <Star size={20} className="text-purple-600" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${shop.primary_color || "#7047EB"}18` }}>
+                  <Star size={20} style={{ color: shop.primary_color || "#7047EB" }} />
                 </div>
                 <div>
                   <p className="font-semibold text-gray-900 text-sm">Dashboard</p>
@@ -170,6 +243,13 @@ function CustomerLookupInner() {
                 </div>
               </div>
             )}
+
+            {/* Footer brand */}
+            <div className="text-center pt-2 pb-4">
+              <p className="text-xs text-gray-400">
+                {brand} · Powered by Guppshup Loyalty
+              </p>
+            </div>
           </div>
         )}
       </main>

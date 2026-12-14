@@ -23,6 +23,8 @@ export async function GET(req: Request) {
   const revenueData = (await db.prepare("SELECT COALESCE(SUM(final_amount), 0) as val, COALESCE(SUM(repair_charges), 0) as charges, COALESCE(SUM(discount), 0) as discounts FROM repair_transactions WHERE shop_id = ?").get(shopId)) as any;
   const totalCustomers = ((await db.prepare("SELECT COUNT(*) as cnt FROM customers WHERE shop_id = ?").get(shopId)) as any).cnt;
   const totalPoints = ((await db.prepare("SELECT COALESCE(SUM(total_earned_points), 0) as val FROM loyalty_wallets WHERE shop_id = ?").get(shopId)) as any).val;
+  const totalScratchCards = ((await db.prepare("SELECT COUNT(*) as cnt FROM scratch_cards WHERE shop_id = ?").get(shopId)) as any).cnt;
+  const totalGiftsRedeemed = ((await db.prepare("SELECT COUNT(*) as cnt FROM gift_redemptions WHERE shop_id = ? AND status IN ('approved','delivered')").get(shopId)) as any).cnt;
 
   const topCustomers = await db.prepare(`
     SELECT c.id, c.name, c.mobile,
@@ -53,6 +55,8 @@ export async function GET(req: Request) {
       total_discounts: revenueData?.discounts || 0,
       total_customers: totalCustomers,
       total_points_issued: totalPoints,
+      total_scratch_cards: totalScratchCards,
+      total_gifts_redeemed: totalGiftsRedeemed,
     },
     topCustomers,
     dailyRevenue: dailyRevenue.reverse(),

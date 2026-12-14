@@ -12,11 +12,11 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: "AtoZ Loyalty - Mobile Repair Management",
-    template: "%s | AtoZ Loyalty",
+    default: "Guppshup Loyalty - Customer Loyalty & Rewards Platform",
+    template: "%s | Guppshup Loyalty",
   },
-  description: "Loyalty and customer management system for AtoZ Mobile Repairing Center.",
-  keywords: ["mobile repair", "loyalty", "scratch cards", "customer management"],
+  description: "Guppshup Loyalty is a white-label loyalty, points and rewards platform for any business — shops, salons, cafes, services and more.",
+  keywords: ["loyalty", "rewards", "scratch cards", "customer management", "CRM", "white label"],
 };
 
 export default function RootLayout({

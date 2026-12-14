@@ -328,7 +328,7 @@ export default function PointsPage() {
           </div>
           <div className="space-y-2">
             <Label className="text-base">
-              Minimum repair amount for points (Rs.)
+              Minimum bill amount for points (Rs.)
             </Label>
             <Input
               type="number"
@@ -338,7 +338,7 @@ export default function PointsPage() {
               className="py-3 text-base rounded-xl"
             />
             <p className="text-sm text-gray-500">
-              Agar repair ki keemat isse kam hai to points nahi denge
+              Agar bill ki keemat isse kam hai to points nahi denge
             </p>
           </div>
           <Button

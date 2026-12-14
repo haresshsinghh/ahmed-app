@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import {
   Phone,
   Lock,
-  Smartphone,
+  Store,
   Shield,
   Users,
   Wrench,
@@ -126,17 +126,17 @@ export default function LoginPage() {
           {/* Logo */}
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shadow-lg">
-              <Smartphone className="w-6 h-6 text-white" />
+              <Store className="w-6 h-6 text-white" />
             </div>
             <div>
               <h1
                 className="text-white font-extrabold text-2xl tracking-tight leading-none"
                 style={{ fontFamily: "var(--font-poppins)" }}
               >
-                AtoZ
+                Guppshup
               </h1>
               <p className="text-white/50 text-[11px] font-semibold tracking-[0.2em] uppercase mt-1">
-                Mobile Repairing Center
+                Loyalty Platform
               </p>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function LoginPage() {
 
               <p className="text-white/60 text-[15px] leading-relaxed max-w-[300px] mb-8">
                 Track customers, grow loyalty with scratch cards &amp; rewards,
-                and never lose a repair customer again.
+                and keep every customer coming back to your business.
               </p>
 
               {/* Feature pills */}
@@ -171,7 +171,7 @@ export default function LoginPage() {
                 {[
                   { icon: Users, text: "Customer Management", sub: "Profiles, history & spend" },
                   { icon: Gift, text: "Loyalty & Rewards", sub: "Scratch cards & gift redemptions" },
-                  { icon: Wrench, text: "Repair Tracking", sub: "Invoices, points & status" },
+                  { icon: Wrench, text: "Sales Tracking", sub: "Invoices, points & status" },
                 ].map(({ icon: Icon, text, sub }, i) => (
                   <div
                     key={text}
@@ -198,10 +198,10 @@ export default function LoginPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                        <Smartphone className="w-4 h-4 text-white" />
+                        <Store className="w-4 h-4 text-white" />
                       </div>
                       <div>
-                        <p className="text-white text-xs font-bold">AtoZ Loyalty</p>
+                        <p className="text-white text-xs font-bold">Guppshup Loyalty</p>
                         <p className="text-white/50 text-[9px]">My Rewards</p>
                       </div>
                     </div>
@@ -221,7 +221,7 @@ export default function LoginPage() {
                       <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-amber-400 to-pink-400" />
                     </div>
                     <p className="text-white/45 text-[9px] mt-1.5">
-                      250 pts to next free screen guard
+                      250 pts to your next reward
                     </p>
                   </div>
 
@@ -229,7 +229,7 @@ export default function LoginPage() {
                   <div className="mt-3 space-y-2">
                     {[
                       { icon: Zap, label: "Bonus Points", value: "+150", color: "from-amber-400 to-orange-500" },
-                      { icon: Gift, label: "Screen Guard", value: "₹199", color: "from-emerald-400 to-green-500" },
+                      { icon: Gift, label: "Gift Card", value: "₹199", color: "from-emerald-400 to-green-500" },
                     ].map(({ icon: Icon, label, value, color }) => (
                       <div
                         key={label}
@@ -301,7 +301,7 @@ export default function LoginPage() {
                   </div>
                   <div>
                     <p className="text-gray-900 text-xs font-bold">Gift Redeemed</p>
-                    <p className="text-gray-500 text-[11px]">Screen guard • ₹199</p>
+                    <p className="text-gray-500 text-[11px]">Gift card • ₹199</p>
                   </div>
                 </div>
               </div>
@@ -310,7 +310,7 @@ export default function LoginPage() {
 
           {/* Footer */}
           <div className="flex items-center justify-between">
-            <p className="text-white/30 text-xs">&copy; 2026 AtoZ Mobile Repairing Center</p>
+            <p className="text-white/30 text-xs">&copy; 2026 Guppshup Loyalty Platform</p>
             <div className="flex items-center gap-2 text-white/40 text-xs">
               <Shield className="w-3.5 h-3.5" />
               <span>Secure &amp; Trusted</span>
@@ -341,14 +341,14 @@ export default function LoginPage() {
           {/* Mobile logo (lg:hidden context) */}
           <div className="lg:hidden flex items-center gap-3 mb-8">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center shadow-lg shadow-purple-300/50">
-              <Smartphone className="w-6 h-6 text-white" />
+              <Store className="w-6 h-6 text-white" />
             </div>
             <div>
               <h1 className="font-extrabold text-xl text-gray-900" style={{ fontFamily: "var(--font-poppins)" }}>
-                AtoZ
+                Guppshup
               </h1>
               <p className="text-gray-400 text-[10px] font-semibold tracking-[0.15em] uppercase -mt-0.5">
-                Mobile Repairing Center
+                Loyalty Platform
               </p>
             </div>
           </div>
@@ -458,7 +458,7 @@ export default function LoginPage() {
                   hover:border-purple-300 hover:bg-purple-50/60 hover:text-purple-700
                   transition-all duration-200"
               >
-                <Smartphone className="w-4 h-4 mr-2" />
+                <Store className="w-4 h-4 mr-2" />
                 New shop? Register here
               </Button>
             </Link>

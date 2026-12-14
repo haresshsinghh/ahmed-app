@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Smartphone, Store, User, Lock, Phone, ArrowRight } from "lucide-react";
+import { Store, User, Lock, Phone, ArrowRight } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -62,11 +62,11 @@ export default function RegisterPage() {
         {/* Mobile Logo */}
         <div className="lg:hidden flex items-center gap-3 mb-8">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-purple-700 flex items-center justify-center shadow-lg shadow-purple-200">
-            <Smartphone className="w-5 h-5 text-white" />
+            <Store className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-bold text-lg text-gray-900" style={{ fontFamily: "var(--font-poppins)" }}>AtoZ</h1>
-            <p className="text-gray-400 text-xs font-medium -mt-0.5">Mobile Repairing Center</p>
+            <h1 className="font-bold text-lg text-gray-900" style={{ fontFamily: "var(--font-poppins)" }}>Guppshup</h1>
+            <p className="text-gray-400 text-xs font-medium -mt-0.5">Loyalty Platform</p>
           </div>
         </div>
 
@@ -77,7 +77,7 @@ export default function RegisterPage() {
               Create your shop 🚀
             </h2>
             <p className="text-gray-500 text-sm">
-              Set up your mobile repair shop and start managing customers
+              Set up your business account and start managing customers
             </p>
           </div>
 
@@ -321,14 +321,14 @@ export default function RegisterPage() {
             {/* Logo */}
             <div className="flex items-center gap-3 mb-2">
               <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
-                <Smartphone className="w-7 h-7 text-white" />
+                <Store className="w-7 h-7 text-white" />
               </div>
               <div>
                 <h1 className="text-white font-bold text-xl tracking-tight" style={{ fontFamily: "var(--font-poppins)" }}>
-                  AtoZ
+                  Guppshup
                 </h1>
                 <p className="text-white/60 text-xs font-medium -mt-0.5 tracking-wide uppercase">
-                  Mobile Repairing Center
+                  Loyalty Platform
                 </p>
               </div>
             </div>
@@ -338,7 +338,7 @@ export default function RegisterPage() {
             <div>
               <h2 className="text-white text-4xl font-bold leading-tight mb-4" style={{ fontFamily: "var(--font-poppins)" }}>
                 Join 500+<br />
-                <span className="text-white/80">Repair Shops</span>
+                <span className="text-white/80">Businesses</span>
               </h2>
               <p className="text-white/60 text-base leading-relaxed max-w-sm">
                 Create your shop account today and start building customer loyalty with smart points and rewards.
@@ -348,9 +348,9 @@ export default function RegisterPage() {
             {/* Stats */}
             <div className="grid grid-cols-2 gap-3">
               {[
-                { number: "500+", label: "Active Shops" },
+                { number: "500+", label: "Active Businesses" },
                 { number: "10K+", label: "Customers" },
-                { number: "50K+", label: "Repairs Done" },
+                { number: "50K+", label: "Transactions" },
                 { number: "4.9★", label: "User Rating" },
               ].map(({ number, label }) => (
                 <div key={label} className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3.5 border border-white/10">
@@ -362,7 +362,7 @@ export default function RegisterPage() {
           </div>
 
           <p className="text-white/30 text-sm">
-            &copy; 2026 AtoZ Mobile Repairing Center
+            &copy; 2026 Guppshup Loyalty Platform
           </p>
         </div>
       </div>
