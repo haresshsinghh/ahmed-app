@@ -88,7 +88,7 @@ function PlatformDashboard() {
     {
       title: "Total Transactions",
       value: totalTxns,
-      sub: "platform wide",
+      sub: "across all clients",
       icon: Wrench,
       iconBg: "bg-[#E7F9F0]",
       iconColor: "text-[#16B978]",
@@ -96,7 +96,7 @@ function PlatformDashboard() {
     {
       title: "Total Sales",
       value: "Rs." + Number(totalRevenue).toLocaleString(),
-      sub: "platform wide",
+      sub: "all-time revenue",
       icon: IndianRupee,
       iconBg: "bg-[#FFF2E2]",
       iconColor: "text-[#FF9F43]",
@@ -114,39 +114,38 @@ function PlatformDashboard() {
           </p>
           <p className="text-sm text-gray-400 mt-1">{currentDate}</p>
         </div>
-        <Link href="/admin/clients">
-          <button className="inline-flex items-center gap-2 rounded-xl bg-[#7047EB] text-white font-semibold px-4 py-2.5 shadow-sm hover:bg-[#5B21E6] transition-colors">
-            <Plus className="w-4 h-4" /> Naya Client Add karein
-          </button>
+        <Link
+          href="/admin/clients"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#7047EB] text-white font-semibold px-4 py-2.5 shadow-sm hover:bg-[#5B21E6] transition-colors"
+        >
+          <Plus className="w-4 h-4" /> Naya Client Add karein
         </Link>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.title}
-              className="relative bg-white rounded-2xl shadow-sm border border-gray-100 p-6 overflow-hidden"
+              className="relative bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 overflow-hidden"
             >
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#F1EBFF] rounded-t-2xl" />
-              <div className="flex items-center gap-4">
+              <div className="flex items-start md:items-center gap-3 md:gap-4">
                 <div
-                  className={`w-14 h-14 rounded-2xl ${stat.iconBg} flex items-center justify-center flex-shrink-0`}
+                  className={`hidden md:flex w-14 h-14 rounded-2xl ${stat.iconBg} items-center justify-center flex-shrink-0`}
                 >
                   <Icon size={26} className={stat.iconColor} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500">{stat.title}</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-0.5">
+                  <p className="text-xs md:text-sm text-gray-500">{stat.title}</p>
+                  <p className="text-2xl md:text-3xl font-bold text-gray-900 mt-0.5 break-words">
                     {stat.value}
-                    {stat.sub && (
-                      <span className="text-sm font-medium text-gray-400 ml-2 align-baseline">
-                        {stat.sub}
-                      </span>
-                    )}
                   </p>
+                  {stat.sub && (
+                    <p className="text-xs text-gray-400 mt-1">{stat.sub}</p>
+                  )}
                 </div>
               </div>
             </div>
