@@ -71,7 +71,8 @@ function PlatformDashboard() {
   const statCards = [
     {
       title: "Total Clients",
-      value: `${activeClients} active / ${clients.length}`,
+      value: clients.length,
+      sub: `${activeClients} active`,
       icon: Building2,
       iconBg: "bg-[#F1EBFF]",
       iconColor: "text-[#7047EB]",
@@ -79,6 +80,7 @@ function PlatformDashboard() {
     {
       title: "Total Customers",
       value: totalCustomers,
+      sub: "across all clients",
       icon: Users,
       iconBg: "bg-[#EAF3FF]",
       iconColor: "text-[#3B82F6]",
@@ -86,13 +88,15 @@ function PlatformDashboard() {
     {
       title: "Total Transactions",
       value: totalTxns,
+      sub: "platform wide",
       icon: Wrench,
       iconBg: "bg-[#E7F9F0]",
       iconColor: "text-[#16B978]",
     },
     {
-      title: "Total Sales (Platform)",
+      title: "Total Sales",
       value: "Rs." + Number(totalRevenue).toLocaleString(),
+      sub: "platform wide",
       icon: IndianRupee,
       iconBg: "bg-[#FFF2E2]",
       iconColor: "text-[#FF9F43]",
@@ -135,7 +139,14 @@ function PlatformDashboard() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-gray-500">{stat.title}</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-0.5">{stat.value}</p>
+                  <p className="text-3xl font-bold text-gray-900 mt-0.5">
+                    {stat.value}
+                    {stat.sub && (
+                      <span className="text-sm font-medium text-gray-400 ml-2 align-baseline">
+                        {stat.sub}
+                      </span>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
