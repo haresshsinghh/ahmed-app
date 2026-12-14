@@ -15,13 +15,21 @@ import {
   LogOut,
   Store,
   Menu,
+  Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  {
+    href: "/admin/clients",
+    label: "Clients",
+    icon: Building2,
+    superAdminOnly: true,
+  },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/transactions", label: "New Transaction", icon: Receipt },
   { href: "/admin/scratch", label: "Scratch Cards", icon: Ticket },
@@ -67,6 +75,12 @@ function NavLink({
 
 export default function AdminSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: session } = useSession();
+  const isSuperAdmin = session?.user?.role === "super_admin";
+
+  const visibleNavItems = navItems.filter(
+    (item) => !item.superAdminOnly || isSuperAdmin
+  );
 
   const handleLogout = () => {
     localStorage.removeItem("admin_session");
@@ -75,7 +89,7 @@ export default function AdminSidebar() {
 
   const navLinks = (
     <nav className="flex-1 px-3 py-4 space-y-0.5">
-      {navItems.map((item) => (
+      {visibleNavItems.map((item) => (
         <NavLink
           key={item.href}
           href={item.href}
