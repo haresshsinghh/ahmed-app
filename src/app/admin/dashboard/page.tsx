@@ -5,14 +5,13 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   Users,
-  Wrench,
+  Receipt,
   IndianRupee,
   Star,
   Ticket,
   Gift,
   Clock,
   ArrowRight,
-  Wrench as WrenchIcon,
   Gift as GiftIcon,
   Building2,
   Plus,
@@ -89,7 +88,7 @@ function PlatformDashboard() {
       title: "Total Transactions",
       value: totalTxns,
       sub: "across all clients",
-      icon: Wrench,
+      icon: Receipt,
       iconBg: "bg-[#E7F9F0]",
       iconColor: "text-[#16B978]",
     },
@@ -312,7 +311,7 @@ function ShopDashboard() {
     {
       title: "Total Transactions",
       value: stats.totalTransactions,
-      icon: Wrench,
+      icon: Receipt,
       iconBg: "bg-[#EAF3FF]",
       iconColor: "text-[#3B82F6]",
     },
@@ -365,24 +364,24 @@ function ShopDashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.title}
-              className="relative bg-white rounded-2xl shadow-sm border border-gray-100 p-6 overflow-hidden"
+              className="relative bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 overflow-hidden"
             >
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#F1EBFF] rounded-t-2xl" />
-              <div className="flex items-center gap-4">
+              <div className="flex items-start md:items-center gap-3 md:gap-4">
                 <div
-                  className={`w-14 h-14 rounded-2xl ${stat.iconBg} flex items-center justify-center flex-shrink-0`}
+                  className={`hidden md:flex w-14 h-14 rounded-2xl ${stat.iconBg} items-center justify-center flex-shrink-0`}
                 >
                   <Icon size={26} className={stat.iconColor} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500">{stat.title}</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-0.5">
+                  <p className="text-xs md:text-sm text-gray-500">{stat.title}</p>
+                  <p className="text-2xl md:text-3xl font-bold text-gray-900 mt-0.5 break-words">
                     {stat.value}
                   </p>
                 </div>
@@ -419,7 +418,7 @@ function ShopDashboard() {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] flex items-center justify-center flex-shrink-0">
-              <WrenchIcon size={20} className="text-[#3B82F6]" />
+              <Receipt size={20} className="text-[#3B82F6]" />
             </div>
             <h3 className="font-semibold text-gray-900 text-lg">
               Recent Transactions
