@@ -262,11 +262,11 @@ export default function LoginPage() {
             <div className="space-y-1.5 text-xs text-gray-500">
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                <span>Super Admin — <span className="font-mono text-gray-600">admin@atoz.com</span> / <span className="font-mono text-gray-600">admin123</span></span>
+                <span>Super Admin — <span className="font-mono text-gray-600">+91 9876543210</span> / <span className="font-mono text-gray-600">admin123</span></span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-                <span>Shop Admin — <span className="font-mono text-gray-600">shop@atoz.com</span> / <span className="font-mono text-gray-600">shop123</span></span>
+                <span>Shop Admin — <span className="font-mono text-gray-600">+91 9876543211</span> / <span className="font-mono text-gray-600">shop123</span></span>
               </div>
             </div>
           </div>
