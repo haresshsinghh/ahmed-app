@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -213,90 +213,235 @@ const navItems = [
   { label: "Reviews", href: "#reviews" },
 ];
 
-/* ─── App Mockup (phone) ─────────────────────────────── */
-function PhoneMockup() {
+/* ─── Scratch & Win Card (live demo) ─────────────────── */
+const PRIZES = [
+  { label: "500 Pts + FREE Latte", icon: Coffee, color: "from-amber-400 to-orange-500" },
+  { label: "₹500 OFF Next Order", icon: Ticket, color: "from-purple-500 to-blue-500" },
+  { label: "50 Pts + Free Haircut", icon: Scissors, color: "from-pink-500 to-rose-500" },
+  { label: "200 Pts Bonus", icon: Gift, color: "from-green-500 to-emerald-500" },
+];
+
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 36 }, (_, i) => {
+        const angle = (i / 36) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 80 + Math.random() * 140;
+        return {
+          key: i,
+          cx: Math.cos(angle) * dist,
+          cy: Math.sin(angle) * dist + 30,
+          color: ["#7047EB", "#3B82F6", "#F59E0B", "#10B981", "#EC4899", "#F97316"][i % 6],
+          delay: Math.random() * 0.15,
+          size: 5 + Math.random() * 5,
+        };
+      }),
+    []
+  );
   return (
-    <div className="relative w-[240px] sm:w-[280px] mx-auto">
-      {/* Glow */}
-      <div className="absolute -inset-6 bg-gradient-to-br from-purple-200 to-blue-200 rounded-[3rem] blur-2xl opacity-60" />
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {pieces.map((p) => (
+        <span
+          key={p.key}
+          className="absolute left-1/2 top-1/2 rounded-sm"
+          style={{
+            width: p.size,
+            height: p.size,
+            background: p.color,
+            ["--cx" as string]: `${p.cx}px`,
+            ["--cy" as string]: `${p.cy}px`,
+            animation: `confetti-burst 1.2s ease-out ${p.delay}s forwards`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
-      {/* Phone frame */}
-      <div className="relative w-[240px] sm:w-[280px] h-[480px] sm:h-[560px] bg-gray-900 rounded-[2.5rem] p-2.5 shadow-2xl animate-float">
-        <div className="relative w-full h-full bg-gradient-to-b from-[#7047EB] to-[#4F46E5] rounded-[2rem] overflow-hidden flex flex-col">
-          {/* Notch */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-gray-900 rounded-b-2xl z-10" />
+function ScratchCard() {
+  const [prizeIndex, setPrizeIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scratchingRef = useRef(false);
+  const progressRef = useRef(0);
+  const revealedRef = useRef(false);
+  const lastCheckRef = useRef(0);
 
-          <div className="flex-1 p-5 pt-9 flex flex-col">
-            {/* Level badge + points */}
-            <div className="text-center">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/20 rounded-full px-2.5 py-1">
-                <Award className="w-3 h-3" /> Gold Member
-              </span>
-              <p className="text-white/60 text-[11px] uppercase tracking-widest mt-3">Total Points</p>
-              <p className="text-5xl font-extrabold text-white mt-1">
-                <AnimatedNumber target={2450} />
-              </p>
+  const P = PRIZES[prizeIndex];
+
+  const drawScratchLayer = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(dpr, dpr);
+    const w = rect.width;
+    const h = rect.height;
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#f6d55c");
+    grad.addColorStop(0.5, "#d9a52e");
+    grad.addColorStop(1, "#f6d55c");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(255,255,255,0.15)";
+    ctx.lineWidth = 8;
+    for (let i = -h; i < w; i += 28) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + h, h);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(110,70,0,0.85)";
+    ctx.font = `bold ${Math.max(12, Math.round(w / 15))}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SCRATCH ME", w / 2, h / 2 - 12);
+    ctx.font = `${Math.max(10, Math.round(w / 32))}px system-ui, sans-serif`;
+    ctx.fillStyle = "rgba(110,70,0,0.55)";
+    ctx.fillText("Ungli se ragdo — prize milega", w / 2, h / 2 + 20);
+  };
+
+  const checkProgress = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let cleared = 0;
+    let total = 0;
+    const step = 4 * 24; // sample every 24 pixels
+    for (let i = 3; i < data.length; i += step) {
+      total++;
+      if (data[i] < 128) cleared++;
+    }
+    progressRef.current = total ? cleared / total : 0;
+    if (progressRef.current > 0.5) {
+      revealedRef.current = true;
+      setRevealed(true);
+    }
+  };
+
+  const scratchAt = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas || revealedRef.current) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * dpr;
+    const y = (e.clientY - rect.top) * dpr;
+    ctx.globalCompositeOperation = "destination-out";
+    const r = 24 * dpr;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(0,0,0,1)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+
+    const now = performance.now();
+    if (now - lastCheckRef.current > 140) {
+      lastCheckRef.current = now;
+      checkProgress();
+    }
+  };
+
+  // Naya prize = naya card; reveal ke 4.2 sec baad agla prize auto rotate
+  useEffect(() => {
+    revealedRef.current = false;
+    progressRef.current = 0;
+    lastCheckRef.current = 0;
+    setRevealed(false);
+    drawScratchLayer();
+    const t = setTimeout(() => {
+      if (revealedRef.current) setPrizeIndex((i) => (i + 1) % PRIZES.length);
+    }, 4200);
+    return () => clearTimeout(t);
+  }, [prizeIndex]);
+
+  return (
+    <div className="relative w-full max-w-sm mx-auto">
+      <div className="glass-card rounded-3xl p-5 sm:p-6 shadow-2xl animate-float">
+        <div className="flex items-center justify-between mb-4 gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
+              <Sparkles className="w-4 h-4 text-white" />
             </div>
-
-            {/* Referral card */}
-            <div className="mt-5 bg-white/10 rounded-2xl p-3 border border-white/20">
-              <p className="text-white/70 text-[11px] mb-2 flex items-center gap-1">
-                <MessageCircle className="w-3.5 h-3.5" /> Dost ko invite karein — 100 pts milein
-              </p>
-              <div className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl p-3 text-center shadow-lg flex items-center justify-center gap-2">
-                <Sparkles className="w-4 h-4 text-white" />
-                <p className="text-white text-xs font-bold">Share & Earn</p>
-              </div>
-            </div>
-
-            {/* Activity */}
-            <p className="text-white/60 text-[11px] mt-4 mb-2">Recent Activity</p>
-            <div className="space-y-2 flex-1">
-              {[
-                { text: "Purchase · ₹500", pts: "+25", up: true },
-                { text: "Referral Bonus", pts: "+100", up: true },
-                { text: "Redeemed · Gift Card", pts: "-200", up: false },
-              ].map((a, i) => (
-                <div key={i} className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2.5">
-                  <span className="text-white/80 text-[11px]">{a.text}</span>
-                  <span className={`text-xs font-bold ${a.up ? "text-green-300" : "text-red-300"}`}>{a.pts}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Bottom nav */}
-            <div className="flex justify-around mt-3 pt-3 border-t border-white/10">
-              {[<Smartphone key="a" className="w-4 h-4 text-white/70" />, <Ticket key="b" className="w-4 h-4 text-white/70" />, <Gift key="c" className="w-4 h-4 text-white/70" />, <Users key="d" className="w-4 h-4 text-white/70" />].map((icon, i) => (
-                <div key={i} className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                  {icon}
-                </div>
-              ))}
+            <div className="leading-tight">
+              <p className="text-gray-900 font-bold text-sm">Scratch & Win</p>
+              <p className="text-gray-500 text-[11px]">Live demo — khud try karein</p>
             </div>
           </div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#7047EB] bg-purple-50 rounded-full px-2.5 py-1 whitespace-nowrap">
+            100% Free
+          </span>
+        </div>
+
+        <div
+          className="relative rounded-2xl overflow-hidden"
+          style={{ aspectRatio: "16 / 10" }}
+        >
+          {/* Prize layer */}
+          <div
+            className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br ${P.color} transition-opacity duration-500 ${
+              revealed ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <P.icon className="w-10 h-10 text-white/90" />
+            <p className="text-white font-extrabold text-lg text-center px-4 drop-shadow">{P.label}</p>
+            {revealed && <Confetti key={prizeIndex} />}
+          </div>
+
+          {/* Scratch layer */}
+          <canvas
+            ref={canvasRef}
+            className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-none select-none transition-opacity duration-500 ${
+              revealed ? "opacity-0" : "opacity-100"
+            }`}
+            onPointerDown={(e) => {
+              scratchingRef.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              scratchAt(e);
+            }}
+            onPointerMove={(e) => {
+              if (!scratchingRef.current) return;
+              scratchAt(e);
+            }}
+            onPointerUp={() => {
+              scratchingRef.current = false;
+              checkProgress();
+            }}
+            onPointerCancel={() => {
+              scratchingRef.current = false;
+            }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between mt-4 text-[11px] text-gray-500 gap-2">
+          <span>{revealed ? "Prize mil gaya! 🎉" : "Scratch karke dekhein"}</span>
+          <button
+            onClick={() => setPrizeIndex((i) => (i + 1) % PRIZES.length)}
+            className="text-[#7047EB] font-semibold hover:underline text-left"
+          >
+            Naya prize try karein
+          </button>
         </div>
       </div>
 
-      {/* Floating cards */}
-      <div className="absolute -left-4 sm:-left-10 top-12 glass-card rounded-2xl p-3 animate-float-delayed shadow-xl">
+      <div className="absolute -bottom-4 -right-1 sm:-right-5 glass-card rounded-2xl p-3 animate-float-delayed shadow-xl">
         <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-            <Award className="w-4 h-4 text-white" />
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+            <Award className="w-3.5 h-3.5 text-white" />
           </div>
-          <div>
+          <div className="leading-tight">
             <p className="text-gray-900 text-xs font-bold">Level Up!</p>
             <p className="text-gray-500 text-[11px]">Silver → Gold</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="absolute -right-4 sm:-right-10 bottom-16 glass-card rounded-2xl p-3 animate-float-slow shadow-xl">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
-            <CheckCircle2 className="w-4 h-4 text-white" />
-          </div>
-          <div>
-            <p className="text-gray-900 text-xs font-bold">WhatsApp Sent</p>
-            <p className="text-gray-500 text-[11px]">+25 pts update</p>
           </div>
         </div>
       </div>
@@ -481,9 +626,9 @@ export default function Home() {
               </Reveal>
             </div>
 
-            {/* Right - Phone */}
-            <Reveal delay={200} className="hidden sm:block">
-              <PhoneMockup />
+            {/* Right - Live Scratch Card */}
+            <Reveal delay={200} className="w-full sm:w-auto">
+              <ScratchCard />
             </Reveal>
           </div>
         </div>
