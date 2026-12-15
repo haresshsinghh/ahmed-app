@@ -713,14 +713,14 @@ function DemoSlider() {
 
   const coinData = useMemo(
     () =>
-      Array.from({ length: 10 }, (_, i) => ({
+      Array.from({ length: 6 }, (_, i) => ({
         key: i,
-        // Edge-biased spread: clear the interactive centre of the card
-        left: [6, 13, 20, 28, 42, 58, 72, 80, 87, 94][i],
+        // Outer side lanes only — keep the card's demo area clear
+        left: [2, 6, 10, 90, 94, 98][i],
         delay: (i * 0.9) % 5.5,
         dur: 5 + (i % 3) * 0.8,
-        sx: -16 + (i % 4) * 12,
-        size: 26 + (i % 4) * 6,
+        sx: -18 + (i % 4) * 14,
+        size: 28 + (i % 4) * 7,
       })),
     []
   );
@@ -739,28 +739,6 @@ function DemoSlider() {
         touchX.current = null;
       }}
     >
-      {/* Coins floating — extends above & around the card so they stay visible */}
-      <div className="absolute -inset-x-4 -top-16 bottom-0 pointer-events-none overflow-hidden">
-        {coinData.map((c) => (
-          <span
-            key={c.key}
-            className="absolute bottom-2 rounded-full flex items-center justify-center font-black bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-500 ring-2 ring-amber-200 shadow-[0_2px_10px_rgba(180,120,0,0.45)]"
-            style={{
-              left: `${c.left}%`,
-              width: c.size,
-              height: c.size,
-              fontSize: Math.round(c.size * 0.44),
-              color: "#7c4a03",
-              textShadow: "0 1px 1px rgba(255,255,255,0.55)",
-              animation: `coin-rise ${c.dur}s ease-in ${c.delay}s infinite`,
-              ["--sx" as string]: `${c.sx}px`,
-            }}
-          >
-            ₹
-          </span>
-        ))}
-      </div>
-
       {/* Slider card */}
       <div className="relative glass-card rounded-3xl p-5 sm:p-6 shadow-2xl">
         <div className="flex items-center justify-between mb-4 gap-2">
@@ -808,6 +786,28 @@ function DemoSlider() {
             />
           ))}
         </div>
+      </div>
+
+      {/* Coins — in front of the card, in the outer lanes so they stay clearly visible */}
+      <div className="absolute -inset-x-6 -top-16 bottom-6 z-10 pointer-events-none overflow-hidden">
+        {coinData.map((c) => (
+          <span
+            key={c.key}
+            className="absolute bottom-0 rounded-full flex items-center justify-center font-black bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-500 ring-2 ring-amber-100/90 shadow-[0_3px_12px_rgba(166,110,0,0.55)]"
+            style={{
+              left: `${c.left}%`,
+              width: c.size,
+              height: c.size,
+              fontSize: Math.round(c.size * 0.44),
+              color: "#6b3f02",
+              textShadow: "0 1px 1px rgba(255,255,255,0.6)",
+              animation: `coin-rise ${c.dur}s ease-in ${c.delay}s infinite`,
+              ["--sx" as string]: `${c.sx}px`,
+            }}
+          >
+            ₹
+          </span>
+        ))}
       </div>
     </div>
   );

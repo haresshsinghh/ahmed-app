@@ -304,9 +304,10 @@
 
 @keyframes coin-rise {
   0% { opacity: 0; transform: translate(0, 20px) rotateY(0deg); }
-  10% { opacity: 1; }
-  55% { opacity: 0.95; transform: translate(calc(var(--sx, 0px) * 0.55), -260px) rotateY(560deg); }
-  100% { opacity: 0; transform: translate(var(--sx, 0px), -520px) rotateY(1080deg); }
+  10% { opacity: 1; transform: translate(calc(var(--sx, 0px) * 0.1), -40px) rotateY(100deg); }
+  45% { opacity: 0.95; transform: translate(calc(var(--sx, 0px) * 0.55), -250px) rotateY(480deg); }
+  82% { opacity: 0.9; transform: translate(calc(var(--sx, 0px) * 0.85), -430px) rotateY(840deg); }
+  100% { opacity: 0; transform: translate(var(--sx, 0px), -540px) rotateY(1080deg); }
 }
 
 @keyframes type-cycle {
