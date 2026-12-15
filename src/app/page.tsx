@@ -35,6 +35,9 @@ import {
   PawPrint,
   BookOpen,
   Layers,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
 } from "lucide-react";
 
 /* ─── Animated Counter ───────────────────────────────── */
@@ -258,27 +261,14 @@ function Confetti() {
   );
 }
 
-function ScratchCard() {
+function ScratchDemo() {
   const [prizeIndex, setPrizeIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
   const scratchingRef = useRef(false);
   const progressRef = useRef(0);
   const revealedRef = useRef(false);
   const lastCheckRef = useRef(0);
-
-  const handleTilt = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: py * -10, ry: px * 12 });
-  };
-
-  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
 
   const P = PRIZES[prizeIndex];
 
@@ -379,89 +369,436 @@ function ScratchCard() {
   }, [prizeIndex]);
 
   return (
-    <div className="relative w-full max-w-sm mx-auto" style={{ perspective: "900px" }}>
+    <div className="relative w-full h-full flex flex-col">
+      {/* Scratch area */}
       <div
-        ref={cardRef}
-        onMouseMove={handleTilt}
-        onMouseLeave={resetTilt}
-        className="glass-card rounded-3xl p-5 sm:p-6 shadow-2xl will-change-transform transition-transform duration-200 ease-out hover:shadow-[0_30px_60px_-15px_rgba(112,71,235,0.25)]"
-        style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+        className="relative rounded-2xl overflow-hidden"
+        style={{ aspectRatio: "16 / 10" }}
       >
-        <div className="flex items-center justify-between mb-4 gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
-              <Sparkles className="w-4 h-4 text-white" />
+        {/* Prize layer */}
+        <div
+          className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br ${P.color} transition-opacity duration-500 ${
+            revealed ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <P.icon className="w-10 h-10 text-white/90" />
+          <p className="text-white font-extrabold text-lg text-center px-4 drop-shadow">{P.label}</p>
+          {revealed && <Confetti key={prizeIndex} />}
+        </div>
+
+        {/* Scratch layer */}
+        <canvas
+          ref={canvasRef}
+          className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-none select-none transition-opacity duration-500 ${
+            revealed ? "opacity-0" : "opacity-100"
+          }`}
+          onPointerDown={(e) => {
+            scratchingRef.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            scratchAt(e);
+          }}
+          onPointerMove={(e) => {
+            if (!scratchingRef.current) return;
+            scratchAt(e);
+          }}
+          onPointerUp={() => {
+            scratchingRef.current = false;
+            checkProgress();
+          }}
+          onPointerCancel={() => {
+            scratchingRef.current = false;
+          }}
+        />
+      </div>
+
+      <div className="flex items-center justify-between mt-4 text-[11px] text-gray-500 gap-2">
+        <span>{revealed ? "Prize mil gaya! 🎉" : "Scratch karke dekhein"}</span>
+        <button
+          onClick={() => setPrizeIndex((i) => (i + 1) % PRIZES.length)}
+          className="text-[#7047EB] font-semibold hover:underline text-left"
+        >
+          Naya prize try karein
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Demo slides: WhatsApp / Levels / Referral / Reports ─── */
+
+function WhatsAppDemo() {
+  const [msgStep, setMsgStep] = useState(0);
+  useEffect(() => {
+    setMsgStep(0);
+    const t1 = setTimeout(() => setMsgStep(1), 1600);
+    const t2 = setTimeout(() => setMsgStep(2), 3400);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex-1 rounded-2xl overflow-hidden bg-[#e7f3e8] p-3 relative">
+        <div className="absolute inset-0 flex flex-col justify-start gap-2 pt-1">
+          {msgStep >= 0 && (
+            <div
+              className="self-start max-w-[85%] bg-white rounded-2xl rounded-tl-sm px-3 py-2 shadow"
+              style={{ animation: "chat-in 0.45s ease-out both" }}
+            >
+              <p className="text-[11px] font-bold text-gray-800 mb-0.5">Guppshup Loyalty</p>
+              <p className="text-[11px] text-gray-700 leading-snug">
+                🎉 Aapke <b>+25 pts</b> mil gaye! Total: <b>2,475 pts</b>
+              </p>
+              <p className="text-[9px] text-gray-400 mt-1">10:42 AM</p>
             </div>
-            <div className="leading-tight">
-              <p className="text-gray-900 font-bold text-sm">Scratch & Win</p>
+          )}
+          {msgStep >= 1 && (
+            <div
+              className="self-end max-w-[80%] bg-green-500 text-white rounded-2xl rounded-tr-sm px-3 py-2 shadow"
+              style={{ animation: "chat-in 0.45s ease-out both" }}
+            >
+              <p className="text-[11px] leading-snug">
+                Wah! 🙌 Kal wapas aaoon ga, scratch card bhi kar loonga.
+              </p>
+              <p className="text-[9px] text-white/60 mt-1 text-right">10:43 AM ✓✓</p>
+            </div>
+          )}
+          {msgStep === 1 && (
+            <div
+              className="self-start bg-white rounded-2xl px-3 py-2.5 shadow flex gap-1"
+              style={{ animation: "chat-in 0.3s ease-out both" }}
+            >
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="w-1.5 h-1.5 rounded-full bg-gray-400"
+                  style={{ animation: `typing-dot 1.2s ease-in-out ${i * 0.18}s infinite` }}
+                />
+              ))}
+            </div>
+          )}
+          {msgStep >= 2 && (
+            <div
+              className="self-start max-w-[85%] bg-white rounded-2xl rounded-tl-sm px-3 py-2 shadow"
+              style={{ animation: "chat-in 0.45s ease-out both" }}
+            >
+              <p className="text-[11px] text-gray-700 leading-snug">
+                🎁 Aap ab <b>Gold Member</b> ban gaye! Ab har sale par <b>1.5x points</b> milein.
+              </p>
+              <p className="text-[9px] text-gray-400 mt-1">10:44 AM</p>
+            </div>
+          )}
+        </div>
+        <div className="absolute top-2 left-3 right-3 flex items-center justify-between">
+          <span className="text-[10px] font-bold text-gray-600 flex items-center gap-1">
+            <span className="w-4 h-4 rounded-full bg-green-400 text-white flex items-center justify-center text-[8px]">A</span>
+            Aarav (Customer)
+          </span>
+          <span className="text-[9px] font-bold text-green-600 bg-green-100 rounded-full px-2 py-0.5">Auto WhatsApp ON</span>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-[11px] text-gray-500 gap-2">
+        <span>Har sale ke baad aisa hi message jaata hai — apne aap.</span>
+      </div>
+    </div>
+  );
+}
+
+function LiveLevels() {
+  const [lvl, setLvl] = useState(0);
+  useEffect(() => {
+    setLvl(0);
+    const t1 = setTimeout(() => setLvl(1), 900);
+    const t2 = setTimeout(() => setLvl(2), 1900);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
+  const tiers = [
+    { name: "Bronze", pts: 0, mult: "1x", color: "from-amber-700 to-amber-800" },
+    { name: "Silver", pts: 500, mult: "1.25x", color: "from-slate-400 to-slate-500" },
+    { name: "Gold", pts: 2000, mult: "1.5x", color: "from-amber-400 to-yellow-500" },
+  ];
+  const current = tiers[lvl];
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex-1 rounded-2xl bg-gradient-to-br from-gray-50 to-purple-50 border border-gray-100 p-4 flex flex-col justify-center gap-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${current.color} flex items-center justify-center shadow-lg transition-all duration-500`}>
+              <Award className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-gray-900">{current.name} Member</p>
+              <p className="text-[11px] text-gray-500">
+                Ab tak <b className="text-gray-700">{2450 + lvl * 500} pts</b> · {current.mult} multiplier
+              </p>
+            </div>
+          </div>
+          {lvl === 2 && (
+            <span className="text-[10px] font-bold text-amber-600 bg-amber-100 rounded-full px-2 py-1" style={{ animation: "scale-in 0.4s ease-out both" }}>
+              ✨ Level Up!
+            </span>
+          )}
+        </div>
+
+        <div className="space-y-2.5">
+          {tiers.map((t, i) => (
+            <div key={t.name} className="flex items-center gap-2.5">
+              <span
+                className={`w-16 text-[11px] font-bold ${
+                  i === lvl ? "text-gray-900" : i < lvl ? "text-gray-500" : "text-gray-400"
+                } ${i === 2 && lvl === 2 ? "text-amber-600" : ""}`}
+              >
+                {t.name}
+              </span>
+              <div className="flex-1 h-2.5 bg-gray-200/70 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full bg-gradient-to-r ${t.color} transition-all duration-700 ease-out ${
+                    i < lvl ? "opacity-40" : ""
+                  }`}
+                  style={{ width: i < lvl ? "100%" : i === lvl ? (i === 2 ? "100%" : "100%") : "0%" }}
+                />
+              </div>
+              {i <= lvl && <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-[11px] text-gray-500 gap-2">
+        <span>Spend zyada → level up → points par 1.5x. Retention apne aap aata hai.</span>
+      </div>
+    </div>
+  );
+}
+
+function ReferralDemo() {
+  const [earned, setEarned] = useState(false);
+  useEffect(() => {
+    setEarned(false);
+    const t = setTimeout(() => setEarned(true), 1400);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex-1 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-100 p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-center gap-3">
+          <div
+            className="w-12 h-12 rounded-2xl bg-white shadow-lg flex items-center justify-center"
+            style={{ animation: "scale-in 0.4s ease-out both" }}
+          >
+            <span className="text-sm font-extrabold text-[#7047EB]">A</span>
+          </div>
+          <div className="relative flex flex-col items-center">
+            <div
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-white shadow-lg ${
+                earned ? "bg-gradient-to-br from-green-400 to-emerald-500" : "bg-gray-300"
+              } transition-all duration-500`}
+            >
+              {earned ? <CheckCircle2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            </div>
+            <div className="flex gap-0.5 mt-1.5">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={`w-1 h-1 rounded-full ${earned ? "bg-green-500" : "bg-gray-300"}`} />
+              ))}
+            </div>
+            <p className="text-[10px] font-bold text-gray-700 mt-1">Riya join ho gayi ✓</p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-white shadow-lg flex items-center justify-center">
+            <span className="text-sm font-extrabold text-green-600">R</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div
+            className={`rounded-xl p-3 text-center transition-all duration-500 ${
+              earned ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg scale-105" : "bg-white text-gray-400"
+            }`}
+            style={earned ? { animation: "scale-in 0.5s ease-out both" } : undefined}
+          >
+            <p className="text-[10px] font-bold uppercase tracking-wider">Aap ko</p>
+            <p className="text-lg font-extrabold">+100 pts</p>
+          </div>
+          <div
+            className={`rounded-xl p-3 text-center transition-all duration-500 ${
+              earned ? "bg-gradient-to-br from-blue-400 to-indigo-500 text-white shadow-lg scale-105" : "bg-white text-gray-400"
+            }`}
+            style={earned ? { animation: "scale-in 0.5s ease-out 0.15s both" } : undefined}
+          >
+            <p className="text-[10px] font-bold uppercase tracking-wider">Dost ko</p>
+            <p className="text-lg font-extrabold">+100 pts</p>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-[11px] text-gray-500 gap-2">
+        <span>Dost laao → dono ko reward. Apne aap se growth.</span>
+      </div>
+    </div>
+  );
+}
+
+function ReportsDemo() {
+  const bars = [40, 65, 45, 80, 60, 95];
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex-1 rounded-2xl bg-gray-50 border border-gray-100 p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[11px] text-gray-500">Aaj ka Revenue</p>
+            <p className="text-2xl font-extrabold text-gray-900">₹48,250</p>
+          </div>
+          <div className="text-right">
+            <p className="text-[11px] text-gray-500">Loyalty Rate</p>
+            <p className="text-lg font-extrabold text-green-600">68%</p>
+          </div>
+        </div>
+
+        <div className="flex-1 flex items-end gap-2">
+          {bars.map((h, i) => (
+            <div key={i} className="flex-1 flex flex-col items-center gap-1">
+              <div className="w-full bg-gray-200/60 rounded-t-lg overflow-hidden relative" style={{ height: "100%" }}>
+                <div
+                  className={`absolute bottom-0 w-full rounded-t-lg ${
+                    i === 5 ? "bg-gradient-to-t from-[#7047EB] to-blue-400" : "bg-gray-300"
+                  }`}
+                  style={{
+                    height: `${h}%`,
+                    animation: "grow-bar 1s ease-out both",
+                    ["--bh" as string]: `${h}%`,
+                    animationDelay: `${i * 0.08}s`,
+                  }}
+                />
+              </div>
+              <span className="text-[9px] text-gray-400 font-semibold">{["Sa", "So", "Ma", "Bu", "F", "Sh", "R"][i % 7]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-[11px] text-gray-500 gap-2">
+        <span>Kya chala, kya nahi — ek hi dashboard par.</span>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Hero Demo Slider (Scratch + WhatsApp + Levels + Referral + Reports + Coins) ─── */
+const DEMO_SLIDES = [
+  { key: "scratch", icon: Sparkles, label: "Scratch & Win" },
+  { key: "whatsapp", icon: MessageCircle, label: "Auto WhatsApp" },
+  { key: "levels", icon: Award, label: "Customer Levels" },
+  { key: "referral", icon: Users, label: "Referral" },
+  { key: "reports", icon: BarChart3, label: "Reports" },
+];
+
+const AUTO_ROTATE_MS = 6000;
+
+function DemoSlider() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => setActive((i) => (i + 1) % DEMO_SLIDES.length), AUTO_ROTATE_MS);
+    return () => clearInterval(t);
+  }, [paused]);
+
+  const go = (i: number) => setActive(((i % DEMO_SLIDES.length) + DEMO_SLIDES.length) % DEMO_SLIDES.length);
+
+  const coinData = useMemo(
+    () =>
+      Array.from({ length: 9 }, (_, i) => ({
+        key: i,
+        left: 8 + (i * 94) / 9,
+        delay: (i * 1.15) % 6.5,
+        dur: 5.5 + (i % 3) * 0.9,
+        sx: -20 + (i % 5) * 14,
+        size: 14 + (i % 4) * 4,
+      })),
+    []
+  );
+
+  return (
+    <div
+      className="relative w-full max-w-sm mx-auto"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        if (dx < -40) go(active + 1);
+        else if (dx > 40) go(active - 1);
+        touchX.current = null;
+      }}
+    >
+      {/* Coins background */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-80">
+        {coinData.map((c) => (
+          <span
+            key={c.key}
+            className="absolute bottom-4 rounded-full flex items-center justify-center text-[8px] font-extrabold text-amber-800 bg-gradient-to-br from-amber-200 to-amber-400 shadow-md"
+            style={{
+              left: `${c.left}%`,
+              width: c.size,
+              height: c.size,
+              animation: `coin-rise ${c.dur}s linear ${c.delay}s infinite`,
+              ["--sx" as string]: `${c.sx}px`,
+            }}
+          >
+            ₹
+          </span>
+        ))}
+      </div>
+
+      {/* Slider card */}
+      <div className="relative glass-card rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <div className="flex items-center justify-between mb-4 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg shrink-0">
+              {(() => {
+                const s = DEMO_SLIDES[active];
+                return <s.icon className="w-4 h-4 text-white" />;
+              })()}
+            </div>
+            <div className="leading-tight min-w-0">
+              <p className="text-gray-900 font-bold text-sm truncate">{DEMO_SLIDES[active].label}</p>
               <p className="text-gray-500 text-[11px]">Live demo — khud try karein</p>
             </div>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#7047EB] bg-purple-50 rounded-full px-2.5 py-1 whitespace-nowrap">
-            100% Free
-          </span>
-        </div>
-
-        <div
-          className="relative rounded-2xl overflow-hidden"
-          style={{ aspectRatio: "16 / 10" }}
-        >
-          {/* Prize layer */}
-          <div
-            className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br ${P.color} transition-opacity duration-500 ${
-              revealed ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <P.icon className="w-10 h-10 text-white/90" />
-            <p className="text-white font-extrabold text-lg text-center px-4 drop-shadow">{P.label}</p>
-            {revealed && <Confetti key={prizeIndex} />}
-          </div>
-
-          {/* Scratch layer */}
-          <canvas
-            ref={canvasRef}
-            className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-none select-none transition-opacity duration-500 ${
-              revealed ? "opacity-0" : "opacity-100"
-            }`}
-            onPointerDown={(e) => {
-              scratchingRef.current = true;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              scratchAt(e);
-            }}
-            onPointerMove={(e) => {
-              if (!scratchingRef.current) return;
-              scratchAt(e);
-            }}
-            onPointerUp={() => {
-              scratchingRef.current = false;
-              checkProgress();
-            }}
-            onPointerCancel={() => {
-              scratchingRef.current = false;
-            }}
-          />
-        </div>
-
-        <div className="flex items-center justify-between mt-4 text-[11px] text-gray-500 gap-2">
-          <span>{revealed ? "Prize mil gaya! 🎉" : "Scratch karke dekhein"}</span>
           <button
-            onClick={() => setPrizeIndex((i) => (i + 1) % PRIZES.length)}
-            className="text-[#7047EB] font-semibold hover:underline text-left"
+            onClick={() => go(active + 1)}
+            className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-[#7047EB] hover:border-purple-300 transition-colors shrink-0"
+            aria-label="Next demo"
           >
-            Naya prize try karein
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
-      </div>
 
-      <div className="absolute -bottom-4 -right-1 sm:-right-5 glass-card rounded-2xl p-3 shadow-xl">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-            <Award className="w-3.5 h-3.5 text-white" />
+        <div className="relative h-[290px] overflow-hidden">
+          <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${active * 100}%)` }}>
+            <div className="w-full shrink-0 h-full"><ScratchDemo /></div>
+            <div className="w-full shrink-0 h-full"><WhatsAppDemo /></div>
+            <div className="w-full shrink-0 h-full"><LiveLevels /></div>
+            <div className="w-full shrink-0 h-full"><ReferralDemo /></div>
+            <div className="w-full shrink-0 h-full"><ReportsDemo /></div>
           </div>
-          <div className="leading-tight">
-            <p className="text-gray-900 text-xs font-bold">Level Up!</p>
-            <p className="text-gray-500 text-[11px]">Silver → Gold</p>
-          </div>
+        </div>
+
+        {/* Dots */}
+        <div className="flex items-center justify-center gap-2 mt-4">
+          {DEMO_SLIDES.map((s, i) => (
+            <button
+              key={s.key}
+              onClick={() => go(i)}
+              aria-label={s.label}
+              className={`rounded-full transition-all duration-300 ${
+                i === active ? "w-6 h-2 bg-[#7047EB]" : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </div>
@@ -647,7 +984,7 @@ export default function Home() {
 
             {/* Right - Live Scratch Card */}
             <Reveal delay={200} className="w-full sm:w-auto">
-              <ScratchCard />
+              <DemoSlider />
             </Reveal>
           </div>
         </div>

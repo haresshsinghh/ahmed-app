@@ -287,6 +287,39 @@
   100% { opacity: 0; transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) rotate(220deg); }
 }
 
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes grow-bar {
+  from { height: 0; }
+  to { height: var(--bh, 60%); }
+}
+
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes coin-rise {
+  0% { opacity: 0; transform: translate(0, 30px) rotateY(0deg); }
+  12% { opacity: 0.95; }
+  60% { opacity: 0.9; transform: translate(calc(var(--sx, 0px) * 0.6), -200px) rotateY(540deg); }
+  100% { opacity: 0; transform: translate(var(--sx, 0px), -440px) rotateY(1080deg); }
+}
+
+@keyframes type-cycle {
+  0%, 15% { opacity: 0; }
+  20%, 55% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+@keyframes grow-wide {
+  from { width: 0; }
+  to { width: var(--w, 80%); }
+}
+
 /* Utility Classes */
 .animate-float { animation: float 6s ease-in-out infinite; }
 .animate-float-slow { animation: floatSlow 8s ease-in-out infinite; }
