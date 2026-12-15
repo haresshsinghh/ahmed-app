@@ -426,21 +426,30 @@ function ScratchDemo() {
 
 /* ─── Demo slides: WhatsApp / Levels / Referral / Reports ─── */
 
-function WhatsAppDemo() {
+function WhatsAppDemo({ isActive }: { isActive: boolean }) {
   const [msgStep, setMsgStep] = useState(0);
   useEffect(() => {
+    if (!isActive) return;
     setMsgStep(0);
-    const t1 = setTimeout(() => setMsgStep(1), 1600);
-    const t2 = setTimeout(() => setMsgStep(2), 3400);
+    const t1 = setTimeout(() => setMsgStep(1), 1200);
+    const t2 = setTimeout(() => setMsgStep(2), 3000);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, []);
+  }, [isActive]);
   return (
     <div className="h-full flex flex-col">
-      <div className="flex-1 rounded-2xl overflow-hidden bg-[#e7f3e8] p-3 relative">
-        <div className="absolute inset-0 flex flex-col justify-start gap-2 pt-1">
+      <div className="flex-1 rounded-2xl overflow-hidden bg-[#e7f3e8] flex flex-col">
+        {/* Chat header */}
+        <div className="flex items-center justify-between px-3 py-2 bg-white/80 border-b border-green-100">
+          <span className="text-[10px] font-bold text-gray-600 flex items-center gap-1.5">
+            <span className="w-4 h-4 rounded-full bg-green-400 text-white flex items-center justify-center text-[8px]">A</span>
+            Aarav (Customer)
+          </span>
+          <span className="text-[9px] font-bold text-green-600 bg-green-100 rounded-full px-2 py-0.5">Auto WhatsApp ON</span>
+        </div>
+        <div className="flex-1 flex flex-col gap-2 p-3 overflow-hidden">
           {msgStep >= 0 && (
             <div
               className="self-start max-w-[85%] bg-white rounded-2xl rounded-tl-sm px-3 py-2 shadow"
@@ -490,13 +499,6 @@ function WhatsAppDemo() {
             </div>
           )}
         </div>
-        <div className="absolute top-2 left-3 right-3 flex items-center justify-between">
-          <span className="text-[10px] font-bold text-gray-600 flex items-center gap-1">
-            <span className="w-4 h-4 rounded-full bg-green-400 text-white flex items-center justify-center text-[8px]">A</span>
-            Aarav (Customer)
-          </span>
-          <span className="text-[9px] font-bold text-green-600 bg-green-100 rounded-full px-2 py-0.5">Auto WhatsApp ON</span>
-        </div>
       </div>
       <div className="mt-3 flex items-center justify-between text-[11px] text-gray-500 gap-2">
         <span>Har sale ke baad aisa hi message jaata hai — apne aap.</span>
@@ -505,9 +507,10 @@ function WhatsAppDemo() {
   );
 }
 
-function LiveLevels() {
+function LiveLevels({ isActive }: { isActive: boolean }) {
   const [lvl, setLvl] = useState(0);
   useEffect(() => {
+    if (!isActive) return;
     setLvl(0);
     const t1 = setTimeout(() => setLvl(1), 900);
     const t2 = setTimeout(() => setLvl(2), 1900);
@@ -515,7 +518,7 @@ function LiveLevels() {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, []);
+  }, [isActive]);
   const tiers = [
     { name: "Bronze", pts: 0, mult: "1x", color: "from-amber-700 to-amber-800" },
     { name: "Silver", pts: 500, mult: "1.25x", color: "from-slate-400 to-slate-500" },
@@ -574,13 +577,14 @@ function LiveLevels() {
   );
 }
 
-function ReferralDemo() {
+function ReferralDemo({ isActive }: { isActive: boolean }) {
   const [earned, setEarned] = useState(false);
   useEffect(() => {
+    if (!isActive) return;
     setEarned(false);
     const t = setTimeout(() => setEarned(true), 1400);
     return () => clearTimeout(t);
-  }, []);
+  }, [isActive]);
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-100 p-4 flex flex-col gap-3">
@@ -779,11 +783,11 @@ function DemoSlider() {
 
         <div className="relative h-[320px] sm:h-[360px] overflow-hidden">
           <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${active * 100}%)` }}>
-            <div className="w-full shrink-0 h-full"><ScratchDemo /></div>
-            <div className="w-full shrink-0 h-full"><WhatsAppDemo /></div>
-            <div className="w-full shrink-0 h-full"><LiveLevels /></div>
-            <div className="w-full shrink-0 h-full"><ReferralDemo /></div>
-            <div className="w-full shrink-0 h-full"><ReportsDemo /></div>
+            <div key={`scratch-${active === 0}`} className="w-full shrink-0 h-full"><ScratchDemo /></div>
+            <div key={`wa-${active === 1}`} className="w-full shrink-0 h-full"><WhatsAppDemo isActive={active === 1} /></div>
+            <div key={`lvl-${active === 2}`} className="w-full shrink-0 h-full"><LiveLevels isActive={active === 2} /></div>
+            <div key={`ref-${active === 3}`} className="w-full shrink-0 h-full"><ReferralDemo isActive={active === 3} /></div>
+            <div key={`rep-${active === 4}`} className="w-full shrink-0 h-full"><ReportsDemo /></div>
           </div>
         </div>
 
@@ -939,7 +943,7 @@ export default function Home() {
               </Reveal>
 
               <Reveal delay={300}>
-                <div className="flex flex-col sm:flex-row gap-4 sm:justify-start justify-center">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                   <Link href="/register">
                     <Button
                       size="lg"
