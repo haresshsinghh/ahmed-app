@@ -692,7 +692,7 @@ const DEMO_SLIDES = [
   { key: "reports", icon: BarChart3, label: "Reports" },
 ];
 
-const AUTO_ROTATE_MS = 6000;
+const AUTO_ROTATE_MS = 3000;
 
 function DemoSlider() {
   const [active, setActive] = useState(0);
