@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +41,15 @@ async function apiFetch(path: string, options?: RequestInit) {
 }
 
 export default function CustomersPage() {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const isSuperAdmin = session?.user?.role === "super_admin";
+
+  // Super admin ke liye Customers page nahi chahiye — wapas dashboard par bhejo
+  useEffect(() => {
+    if (isSuperAdmin) router.replace("/admin/dashboard");
+  }, [isSuperAdmin, router]);
+
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -136,6 +147,15 @@ export default function CustomersPage() {
       setCustomerDetails({ transactions: [], wallet: null });
     }
   };
+
+  // Super admin ko redirect ho raha hai — tab tak blank spinner dikha do
+  if (isSuperAdmin) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-8 h-8 border-4 border-[#F1EBFF] border-t-[#7047EB] rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
