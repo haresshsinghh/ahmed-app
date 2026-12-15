@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   User, Star, Ticket, Gift, ArrowRight, Phone, LogIn, Wallet,
-  TrendingUp, Award, Clock, ChevronRight, Store
+  TrendingUp, Award, Clock, ChevronRight, Store, Trophy, Share2, Copy, Check
 } from "lucide-react";
 
 type Shop = {
@@ -70,6 +70,9 @@ function CustomerLookupInner() {
   const [shop, setShop] = useState<Shop>(FALLBACK_SHOP);
   const [wallet, setWallet] = useState<any>(null);
   const [history, setHistory] = useState<any[]>([]);
+  const [level, setLevel] = useState<any>(null);
+  const [referral, setReferral] = useState<any>(null);
+  const [copiedReferral, setCopiedReferral] = useState(false);
 
   const searchParams = useSearchParams();
   const isLookup = searchParams.get("lookup") === "true";
@@ -85,6 +88,8 @@ function CustomerLookupInner() {
         setCustomer(data.customer);
         if (data.shop) setShop(data.shop);
         setWallet(data.wallet);
+        setLevel(data.level || null);
+        setReferral(data.referral || null);
         const txnRes = await fetch(`/api/customer/wallet?customerId=${data.customer.id}`);
         const txnData = await txnRes.json();
         setHistory(txnData.transactions || []);
@@ -95,6 +100,17 @@ function CustomerLookupInner() {
       setError("Error. Please try again.");
     }
     setLoading(false);
+  };
+
+  const copyReferral = async () => {
+    const text = `Aaja ${shop.name} ke saath loyalty points kama! Meri referral se sign-up karo: ${window.location.origin}/customer/dashboard?mobile=${customer?.mobile}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedReferral(true);
+      setTimeout(() => setCopiedReferral(false), 2000);
+    } catch {
+      // ignore
+    }
   };
 
   const grad = brandGradient(shop);
@@ -198,6 +214,65 @@ function CustomerLookupInner() {
                 </div>
               </div>
             </div>
+
+            {/* Loyalty Level */}
+            {level && level.code !== "none" && (
+              <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center"
+                    style={{ background: `${shop.primary_color || "#7047EB"}18` }}
+                  >
+                    <Trophy size={22} style={{ color: shop.primary_color || "#7047EB" }} />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-900">{level.label} Member</p>
+                    <p className="text-xs text-gray-500">
+                      {level.bonus_percent > 0 ? `+${level.bonus_percent}% extra points on every bill` : "Base level — Silver par badhiye"}
+                    </p>
+                  </div>
+                </div>
+                {level.next && (
+                  <div className="mt-4">
+                    <div className="flex justify-between text-xs text-gray-500 mb-1">
+                      <span>Next: {level.next.target} level</span>
+                      <span>{Math.max(0, level.next.needMore).toLocaleString()} Rs. aur kharidai</span>
+                    </div>
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, Math.round((level.total_spent / (level.next.needMore + level.total_spent)) * 100))}%`,
+                          background: grad,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Referral */}
+            {referral?.enabled && (
+              <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                    <Share2 size={20} className="text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-900 text-sm">Dost ko invite karein</p>
+                    <p className="text-xs text-gray-500">Har referral par aapko {referral.points} points milenge</p>
+                  </div>
+                </div>
+                <button
+                  onClick={copyReferral}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                >
+                  {copiedReferral ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
+                  {copiedReferral ? "Link copied" : "Invite link copy karein"}
+                </button>
+              </div>
+            )}
 
             {/* Quick Actions */}
             <div className="grid grid-cols-2 gap-3">

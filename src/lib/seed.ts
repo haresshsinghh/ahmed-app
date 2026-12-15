@@ -234,6 +234,38 @@ async function main() {
   `);
   console.log('Schema ready.');
 
+  // ============ Schema extensions (idempotent, safe on existing DBs) ============
+  // Customer levels + referral + WhatsApp notification settings
+  await pool.query(`
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS silver_min_spend REAL DEFAULT 5000;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS gold_min_spend REAL DEFAULT 20000;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS silver_bonus_percent REAL DEFAULT 10;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS gold_bonus_percent REAL DEFAULT 20;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS whatsapp_enabled INTEGER DEFAULT 1;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS low_points_threshold INTEGER DEFAULT 50;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS referral_enabled INTEGER DEFAULT 1;
+    ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS referral_points INTEGER DEFAULT 100;
+  `);
+
+  // Referral program: one row per (shop, referrer, referred mobile)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS referrals (
+      id TEXT PRIMARY KEY,
+      shop_id TEXT NOT NULL,
+      referrer_customer_id TEXT NOT NULL,
+      referred_customer_id TEXT,
+      referred_mobile TEXT DEFAULT '',
+      status TEXT DEFAULT 'rewarded',
+      reward_points INTEGER DEFAULT 0,
+      created_at TIMESTAMPTZ DEFAULT now(),
+      updated_at TIMESTAMPTZ DEFAULT now(),
+      UNIQUE(shop_id, referrer_customer_id, referred_mobile),
+      FOREIGN KEY (shop_id) REFERENCES shops(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(shop_id, referrer_customer_id);
+  `);
+  console.log('Schema extensions ready.');
+
   // ============ Seed demo data (only when shops table is empty) ============
   const shopCount = (await pool.query('SELECT COUNT(*)::int AS cnt FROM shops')).rows[0].cnt as number;
   if (shopCount === 0) {

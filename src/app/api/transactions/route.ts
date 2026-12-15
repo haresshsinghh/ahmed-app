@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
+import { levelForSpend, levelBonusPercent } from "@/lib/levels";
 
 // POST /api/transactions - Create repair transaction
 export async function POST(request: Request) {
@@ -56,8 +57,14 @@ export async function POST(request: Request) {
     ).get(shopId) as any;
 
     let pointsEarned = 0;
+    let levelBonusPoints = 0;
 
     if (config && config.is_enabled && finalAmount >= config.min_amount_for_points) {
+      // Level is decided by the customer's spend BEFORE this transaction,
+      // so the bonus on this sale reflects the loyalty they already earned.
+      const customerLevel = levelForSpend(customer.total_spent, config);
+      const bonusPercent = levelBonusPercent(customerLevel, config);
+
       const rawPoints = finalAmount * config.points_per_rupee;
       switch (config.rounding_rule) {
         case "ceil":
@@ -72,6 +79,10 @@ export async function POST(request: Request) {
       }
 
       if (pointsEarned > 0) {
+        // Level bonus: extra % on top of the base points
+        levelBonusPoints = Math.floor((pointsEarned * bonusPercent) / 100);
+        pointsEarned += levelBonusPoints;
+
         const wallet = await db.prepare(
           "SELECT * FROM loyalty_wallets WHERE shop_id = ? AND customer_id = ?"
         ).get(shopId, customer.id) as any;
@@ -84,8 +95,19 @@ export async function POST(request: Request) {
           const pointTxId = uuidv4();
           await db.prepare(`
             INSERT INTO loyalty_point_transactions (id, shop_id, customer_id, wallet_id, transaction_type, points, reference_id, reference_type, notes, created_by)
-            VALUES (?, ?, ?, ?, 'earned', ?, ?, 'repair_transaction', ?, ?)
-          `).run(pointTxId, shopId, customer.id, wallet.id, pointsEarned, transactionId, "Points earned from repair transaction", (session?.user as any)?.id);
+            VALUES (?, ?, ?, ?, 'earned', ?, ?, 'transaction', ?, ?)
+          `).run(
+            pointTxId,
+            shopId,
+            customer.id,
+            wallet.id,
+            pointsEarned,
+            transactionId,
+            levelBonusPoints > 0
+              ? `Points earned (${levelBonusPoints} level bonus)`
+              : "Points earned from transaction",
+            (session?.user as any)?.id
+          );
         }
       }
     }
@@ -129,14 +151,58 @@ export async function POST(request: Request) {
       VALUES (?, ?, ?, 'create_transaction', 'repair_transaction', ?, ?)
     `).run(auditId, shopId, (session?.user as any)?.id, transactionId, JSON.stringify({ invoiceNumber, finalAmount, pointsEarned }));
 
+    // Save earned points on the transaction row
+    await db.prepare(
+      "UPDATE repair_transactions SET points_earned = ? WHERE id = ?"
+    ).run(pointsEarned, transactionId);
+
+    // Auto WhatsApp notification (mock mode — logged in whatsapp_logs).
+    // Enabled per-client from Settings; no extra API call needed on the
+    // transactions page anymore.
+    let whatsappAutoSent = false;
+    if (config?.whatsapp_enabled && pointsEarned > 0) {
+      const shop = await db.prepare("SELECT name FROM shops WHERE id = ?").get(shopId) as any;
+      const scratchCode = (await db.prepare("SELECT unique_code FROM scratch_cards WHERE transaction_id = ?").get(transactionId))?.unique_code;
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+      const scratchLine = scratchCode ? `\nBonus scratch card: ${baseUrl}/customer/scratch/${scratchCode}` : "";
+
+      // Low-points nudge: if the wallet is now below the client's threshold,
+      // gently remind the customer to top up loyalty.
+      const walletAfter = await db.prepare(
+        "SELECT available_points FROM loyalty_wallets WHERE customer_id = ?"
+      ).get(customer.id) as any;
+      const threshold = Number(config.low_points_threshold) || 0;
+      const lowReminder =
+        threshold > 0 && (walletAfter?.available_points ?? 0) < threshold
+          ? `\n\nAapke saath sirf ${walletAfter?.available_points ?? 0} points bache hain — agli visit par aap unhe redeem kar sakte hain.`
+          : "";
+
+      const message = `*${shop?.name || "Guppshup Loyalty"}* — Dhanyavaad!
+
+Aapka bill: Rs.${finalAmount}
+Aapko *${pointsEarned} loyalty points* mil gaye (aaj ki visit par).${scratchLine}
+${lowReminder}
+
+Rewards dekhein: ${baseUrl}/customer/rewards
+Powered by Guppshup Loyalty`;
+      const waLogId = uuidv4();
+      await db.prepare(`
+        INSERT INTO whatsapp_logs (id, shop_id, transaction_id, customer_id, recipient, message_content, status, message_type)
+        VALUES (?, ?, ?, ?, ?, ?, 'auto_mock_sent', 'points_earned')
+      `).run(waLogId, shopId, transactionId, customer.id, customer.mobile, message);
+      whatsappAutoSent = true;
+    }
+
     const transaction = await db.prepare("SELECT * FROM repair_transactions WHERE id = ?").get(transactionId) as any;
     const scratchCard = await db.prepare("SELECT unique_code FROM scratch_cards WHERE transaction_id = ?").get(transactionId) as any;
 
     return NextResponse.json({
       transaction,
       pointsEarned,
+      levelBonusPoints,
       customer,
       scratch_card_code: scratchCard?.unique_code,
+      whatsappAutoSent,
     });
   } catch (error) {
     console.error("Error creating transaction:", error);

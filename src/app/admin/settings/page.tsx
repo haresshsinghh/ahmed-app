@@ -18,6 +18,9 @@ import {
   Phone,
   Palette,
   Image as ImageIcon,
+  Trophy,
+  MessageCircle,
+  Users,
 } from "lucide-react";
 
 async function apiFetch(path: string, options?: RequestInit) {
@@ -45,6 +48,20 @@ export default function SettingsPage() {
   const [scratchEnabled, setScratchEnabled] = useState(true);
   const [minBillForScratch, setMinBillForScratch] = useState(100);
 
+  // Customer Levels (loyalty tiers)
+  const [silverMinSpend, setSilverMinSpend] = useState(5000);
+  const [goldMinSpend, setGoldMinSpend] = useState(20000);
+  const [silverBonus, setSilverBonus] = useState(10);
+  const [goldBonus, setGoldBonus] = useState(20);
+
+  // Auto WhatsApp
+  const [whatsappEnabled, setWhatsappEnabled] = useState(true);
+  const [lowPointsThreshold, setLowPointsThreshold] = useState(50);
+
+  // Referral program
+  const [referralEnabled, setReferralEnabled] = useState(true);
+  const [referralPoints, setReferralPoints] = useState(100);
+
   // Shop Settings
   const [shopName, setShopName] = useState("");
   const [shopAddress, setShopAddress] = useState("");
@@ -66,6 +83,14 @@ export default function SettingsPage() {
         setPointsEnabled(!!data.is_enabled);
         setPointsPerRupee(data.points_per_rupee || 1);
         setMinAmount(data.min_amount_for_points || 0);
+        setSilverMinSpend(data.silver_min_spend ?? 5000);
+        setGoldMinSpend(data.gold_min_spend ?? 20000);
+        setSilverBonus(data.silver_bonus_percent ?? 10);
+        setGoldBonus(data.gold_bonus_percent ?? 20);
+        setWhatsappEnabled(data.whatsapp_enabled !== 0 && data.whatsapp_enabled !== false);
+        setLowPointsThreshold(data.low_points_threshold ?? 50);
+        setReferralEnabled(data.referral_enabled !== 0 && data.referral_enabled !== false);
+        setReferralPoints(data.referral_points ?? 100);
       }
     } catch {}
     try {
@@ -92,9 +117,17 @@ export default function SettingsPage() {
           min_amount_for_points: minAmount,
           rounding_rule: "floor",
           is_enabled: pointsEnabled ? 1 : 0,
+          silver_min_spend: silverMinSpend,
+          gold_min_spend: goldMinSpend,
+          silver_bonus_percent: silverBonus,
+          gold_bonus_percent: goldBonus,
+          whatsapp_enabled: whatsappEnabled ? 1 : 0,
+          low_points_threshold: lowPointsThreshold,
+          referral_enabled: referralEnabled ? 1 : 0,
+          referral_points: referralPoints,
         }),
       });
-      setMessage({ type: "success", text: "Points settings saved successfully!" });
+      setMessage({ type: "success", text: "Settings saved — points, customer levels, WhatsApp aur referral ab apply ho jayenge" });
       setTimeout(() => setMessage(null), 3000);
     } catch (e: any) {
       setMessage({ type: "error", text: e.message });
@@ -226,17 +259,129 @@ export default function SettingsPage() {
               Isse kam amount pe points nahi denge
             </p>
           </div>
-
-          <Button
-            onClick={savePointsSettings}
-            disabled={saving}
-            className="bg-[#7047EB] hover:bg-[#5a3ad4] gap-2 py-3 px-6 rounded-xl"
-          >
-            <Save className="w-4 h-4" />
-            {saving ? "Save ho raha hai..." : "Points Settings Save Karein"}
-          </Button>
         </CardContent>
       </Card>
+
+      {/* Customer Levels (Loyalty Tiers) */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-yellow-100 flex items-center justify-center">
+              <Trophy className="w-5 h-5 text-yellow-600" />
+            </div>
+            <div>
+              <CardTitle className="text-xl text-gray-900">Customer Levels</CardTitle>
+              <p className="text-sm text-gray-500">Zyada kharidai par extra points — customer ko next level ka target dikhta hai</p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-gray-100 p-4 bg-gray-50/50">
+              <p className="font-semibold text-sm mb-3">
+                <span className="text-slate-600">Silver</span> — {silverBonus}% extra points
+              </p>
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-sm text-gray-600">Total spend threshold (Rs.)</Label>
+                  <Input type="number" min="0" value={silverMinSpend} onChange={(e) => setSilverMinSpend(parseFloat(e.target.value) || 0)} className="py-2 rounded-lg text-base" />
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">Bonus %</Label>
+                  <Input type="number" min="0" max="100" value={silverBonus} onChange={(e) => setSilverBonus(parseFloat(e.target.value) || 0)} className="py-2 rounded-lg text-base" />
+                </div>
+              </div>
+            </div>
+            <div className="rounded-xl border border-gray-100 p-4 bg-yellow-50/50">
+              <p className="font-semibold text-sm mb-3">
+                <span className="text-yellow-700">Gold</span> — {goldBonus}% extra points
+              </p>
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-sm text-gray-600">Total spend threshold (Rs.)</Label>
+                  <Input type="number" min="0" value={goldMinSpend} onChange={(e) => setGoldMinSpend(parseFloat(e.target.value) || 0)} className="py-2 rounded-lg text-base" />
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">Bonus %</Label>
+                  <Input type="number" min="0" max="100" value={goldBonus} onChange={(e) => setGoldBonus(parseFloat(e.target.value) || 0)} className="py-2 rounded-lg text-base" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="text-sm text-gray-500">
+            Bronze = 0% base. Customer ka level uski <em>total lifetime spend</em> se banta hai — har nayi transaction par bonus points milte hain.
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Auto WhatsApp */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F9F0] flex items-center justify-center">
+              <MessageCircle className="w-5 h-5 text-[#16B978]" />
+            </div>
+            <div>
+              <CardTitle className="text-xl text-gray-900">Auto WhatsApp Notifications</CardTitle>
+              <p className="text-sm text-gray-500">Har transaction par customer ko points update WhatsApp se pata chalta hai</p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex items-center justify-between py-3">
+            <div>
+              <p className="text-base font-medium text-gray-900">Points-earned notification</p>
+              <p className="text-sm text-gray-500 mt-0.5">Transaction complete hote hi automatic WhatsApp jata hai (abhi mock mode — abalika WhatsApp Business API se connect karna baad mein)</p>
+            </div>
+            <Switch checked={whatsappEnabled} onCheckedChange={setWhatsappEnabled} />
+          </div>
+          <div className="space-y-2 max-w-sm">
+            <Label className="text-base">Low-points reminder threshold</Label>
+            <Input type="number" min="0" value={lowPointsThreshold} onChange={(e) => setLowPointsThreshold(parseInt(e.target.value) || 0)} />
+            <p className="text-sm text-gray-500">
+              Jab customer ke saath isse kam points bache ho, WhatsApp mein ek nudge bheja jata hai
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Referral Program */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] flex items-center justify-center">
+              <Users className="w-5 h-5 text-[#3B82F6]" />
+            </div>
+            <div>
+              <CardTitle className="text-xl text-gray-900">Referral Program</CardTitle>
+              <p className="text-sm text-gray-500">Customer dost ko invite kare, dono ko points</p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex items-center justify-between py-3">
+            <div>
+              <p className="text-base font-medium text-gray-900">Referral enable karein</p>
+              <p className="text-sm text-gray-500 mt-0.5">Customer ko "dost ko invite karein" ka option milega</p>
+            </div>
+            <Switch checked={referralEnabled} onCheckedChange={setReferralEnabled} />
+          </div>
+          <div className="space-y-2 max-w-sm">
+            <Label className="text-base">Referral reward (points)</Label>
+            <Input type="number" min="0" value={referralPoints} onChange={(e) => setReferralPoints(parseInt(e.target.value) || 0)} />
+            <p className="text-sm text-gray-500">Referrer ko jab saara reward milta hai</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Button
+        onClick={savePointsSettings}
+        disabled={saving}
+        className="bg-[#7047EB] hover:bg-[#5a3ad4] gap-2 py-3 px-6 rounded-xl"
+      >
+        <Save className="w-4 h-4" />
+        {saving ? "Save ho raha hai..." : "Saari Settings Save Karein"}
+      </Button>
 
       {/* Scratch Card Settings */}
       <Card className="border-0 shadow-sm">

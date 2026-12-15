@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { levelForSpend, levelBonusPercent, LEVEL_LABEL, nextLevelInfo } from "@/lib/levels";
 
 // GET /api/customer/lookup?mobile=... - Public customer lookup (used by customer pages)
 export async function GET(req: Request) {
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
 
 async function lookupByMobile(mobile: string) {
   const customer = await db.prepare(
-    "SELECT c.id, c.name, c.mobile, c.shop_id, c.created_at, s.name as shop_name, s.primary_color, s.secondary_color, s.accent_color, s.phone as shop_phone, s.logo_url, s.address as shop_address " +
+    "SELECT c.id, c.name, c.mobile, c.shop_id, c.total_spent, c.created_at, s.name as shop_name, s.primary_color, s.secondary_color, s.accent_color, s.phone as shop_phone, s.logo_url, s.address as shop_address " +
     "FROM customers c LEFT JOIN shops s ON c.shop_id = s.id WHERE c.mobile = ?"
   ).get(mobile) as any;
 
@@ -22,6 +23,11 @@ async function lookupByMobile(mobile: string) {
   }
 
   const wallet = await db.prepare("SELECT * FROM loyalty_wallets WHERE customer_id = ?").get((customer as any).id);
+  const config = await db.prepare("SELECT * FROM points_configurations WHERE shop_id = ?").get(customer.shop_id) as any;
+
+  // Loyalty level + referral settings for the customer-facing pages
+  const level = levelForSpend(Number(customer.total_spent) || 0, config);
+  const nextInfo = nextLevelInfo(Number(customer.total_spent) || 0, level, config);
 
   const { shop_name, shop_phone, shop_address, ...customerOnly } = customer as any;
 
@@ -38,6 +44,17 @@ async function lookupByMobile(mobile: string) {
       address: shop_address || "",
     },
     wallet: wallet || null,
+    level: {
+      code: level,
+      label: LEVEL_LABEL[level],
+      bonus_percent: levelBonusPercent(level, config),
+      total_spent: Number(customer.total_spent) || 0,
+      next: nextInfo || null,
+    },
+    referral: {
+      enabled: !!config?.referral_enabled,
+      points: Number(config?.referral_points) || 0,
+    },
   });
 }
 

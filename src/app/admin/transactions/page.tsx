@@ -124,12 +124,14 @@ export default function NewTransactionPage() {
       });
 
       setSuccess({
-        invoiceNumber: data.invoice_number,
-        pointsEarned: data.points_earned || 0,
-        transactionId: data.id,
+        invoiceNumber: data.transaction?.invoice_number,
+        pointsEarned: data.points_earned || data.pointsEarned || 0,
+        levelBonusPoints: data.levelBonusPoints || 0,
+        transactionId: data.transaction?.id,
         customerName: form.customerName,
         customerMobile: form.customerMobile,
-        finalAmount: data.final_amount,
+        finalAmount: data.transaction?.final_amount,
+        whatsappAutoSent: data.whatsappAutoSent,
       });
 
       setForm({
@@ -206,9 +208,17 @@ export default function NewTransactionPage() {
             <div className="flex justify-between py-2">
               <span className="text-gray-500">Points Mile</span>
               <span className="font-bold text-green-600 text-lg">
-                {success.pointsEarned} pts
+                {success.pointsEarned} pts{success.levelBonusPoints > 0 ? ` (+${success.levelBonusPoints} level bonus)` : ""}
               </span>
             </div>
+            {success.whatsappAutoSent && (
+              <div className="bg-green-50 rounded-lg p-3 flex items-center gap-2">
+                <MessageCircle className="w-4 h-4 text-green-600" />
+                <span className="text-sm text-green-700">
+                  Customer ko points update auto-WhatsApp mein bheja gaya
+                </span>
+              </div>
+            )}
           </CardContent>
         </Card>
 
