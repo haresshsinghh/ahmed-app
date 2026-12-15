@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
+import { useShopBranding } from "@/lib/use-shop-branding";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -47,7 +48,7 @@ function NavLink({
 }: {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   onClick?: () => void;
 }) {
   const pathname = usePathname();
@@ -60,15 +61,22 @@ function NavLink({
       className={cn(
         "relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
         isActive
-          ? "bg-[#F1EBFF] text-[#7047EB] font-semibold"
+          ? "font-semibold"
           : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
       )}
+      style={isActive ? { background: "var(--brand-soft)", color: "var(--brand)" } : undefined}
     >
       {isActive && (
-        <span className="absolute left-1.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#7047EB]" />
+        <span
+          className="absolute left-1.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
+          style={{ background: "var(--brand)" }}
+        />
       )}
-      <Icon className={cn("w-5 h-5 transition-colors", isActive ? "text-[#7047EB]" : "text-gray-400")} />
-      <span className={cn("transition-colors", isActive ? "text-[#7047EB]" : "")}>{label}</span>
+      <Icon
+        className={cn("w-5 h-5 transition-colors", isActive ? "" : "text-gray-400")}
+        style={isActive ? { color: "var(--brand)" } : undefined}
+      />
+      <span className="transition-colors">{label}</span>
     </Link>
   );
 }
@@ -77,6 +85,9 @@ export default function AdminSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = useSession();
   const isSuperAdmin = session?.user?.role === "super_admin";
+  const brand = useShopBranding();
+
+  const brandSubtitle = brand.isPlatform ? "Loyalty Manager" : "Loyalty Panel";
 
   const visibleNavItems = navItems.filter(
     (item) =>
@@ -104,18 +115,42 @@ export default function AdminSidebar() {
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full">
+    <div
+      className="flex flex-col h-full"
+      style={
+        {
+          "--brand": brand.primaryColor,
+          "--brand-soft": brand.primaryColor + "18",
+        } as React.CSSProperties
+      }
+    >
       {/* Logo Area */}
       <Link
         href="/admin/dashboard"
         className="flex items-center gap-3 px-5 py-5 hover:opacity-90 transition-opacity"
       >
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center flex-shrink-0">
-          <Store className="w-5 h-5 text-white" />
+        <div
+          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden"
+          style={{
+            background: brand.logoUrl
+              ? "white"
+              : `linear-gradient(135deg, ${brand.primaryColor}, ${brand.secondaryColor})`,
+          }}
+        >
+          {brand.logoUrl ? (
+            <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-cover" />
+          ) : (
+            <Store className="w-5 h-5 text-white" />
+          )}
         </div>
         <div>
-          <h1 className="text-gray-900 font-bold text-xl leading-tight">Guppshup</h1>
-          <p className="text-gray-400 text-[11px] leading-tight">Loyalty Manager</p>
+          <h1
+            className="font-bold text-xl leading-tight truncate max-w-[110px]"
+            style={{ color: brand.primaryColor }}
+          >
+            {brand.name}
+          </h1>
+          <p className="text-gray-400 text-[11px] leading-tight">{brandSubtitle}</p>
         </div>
       </Link>
 
@@ -140,10 +175,23 @@ export default function AdminSidebar() {
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-white border-b border-gray-100 shadow-sm">
         <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7047EB] to-[#3B82F6] flex items-center justify-center">
-            <Store className="w-4 h-4 text-white" />
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden"
+            style={{
+              background: brand.logoUrl
+                ? "white"
+                : `linear-gradient(135deg, ${brand.primaryColor}, ${brand.secondaryColor})`,
+            }}
+          >
+            {brand.logoUrl ? (
+              <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-cover" />
+            ) : (
+              <Store className="w-4 h-4 text-white" />
+            )}
           </div>
-          <span className="text-gray-900 font-bold text-lg">Guppshup</span>
+          <span className="font-bold text-lg truncate max-w-[140px]" style={{ color: brand.primaryColor }}>
+            {brand.name}
+          </span>
         </Link>
         <button
           onClick={() => setMobileOpen(true)}
