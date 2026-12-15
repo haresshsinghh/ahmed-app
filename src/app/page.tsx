@@ -722,7 +722,7 @@ function DemoSlider() {
 
   return (
     <div
-      className="relative w-full max-w-sm mx-auto"
+      className="relative w-full max-w-md sm:max-w-lg mx-auto"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -777,7 +777,7 @@ function DemoSlider() {
           </button>
         </div>
 
-        <div className="relative h-[290px] overflow-hidden">
+        <div className="relative h-[320px] sm:h-[360px] overflow-hidden">
           <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${active * 100}%)` }}>
             <div className="w-full shrink-0 h-full"><ScratchDemo /></div>
             <div className="w-full shrink-0 h-full"><WhatsAppDemo /></div>
