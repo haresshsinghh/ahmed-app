@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useSession } from "next-auth/react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +24,6 @@ import {
   IndianRupee,
   User,
   Users,
-  Building2,
 } from "lucide-react";
 
 async function apiFetch(path: string, options?: RequestInit) {
@@ -56,8 +53,6 @@ export default function CustomersPage() {
 
   const [formData, setFormData] = useState({ name: "", mobile: "" });
 
-  const { data: session } = useSession();
-
   const loadCustomers = useCallback(async (query?: string) => {
     setLoading(true);
     try {
@@ -74,13 +69,11 @@ export default function CustomersPage() {
   }, []);
 
   useEffect(() => {
-    // Super admin ke liye data load karne ki zaroorat nahi
-    if (session?.user?.role === "super_admin") return;
     const timer = setTimeout(() => {
       loadCustomers(search || undefined);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, loadCustomers, session]);
+  }, [search, loadCustomers]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,49 +136,6 @@ export default function CustomersPage() {
       setCustomerDetails({ transactions: [], wallet: null });
     }
   };
-
-  // Ye page sirf client (shop admin) ke liye hai — customer ko usi client
-  // business mein maintain kiya jata hai. Super admin ke liye Clients panel
-  // se kaam chalta hai; direct URL se aane par ye notice dikhega.
-  if (session?.user?.role === "super_admin") {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Customers</h1>
-          <p className="text-gray-500 text-base mt-1">
-            Yahan apne sabhi customers ki details dekhein
-          </p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">
-          <div className="w-16 h-16 bg-[#F1EBFF] rounded-full flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-[#7047EB]" />
-          </div>
-          <h3 className="text-lg font-semibold text-gray-900">
-            Customers client ke business mein maintain hote hain
-          </h3>
-          <p className="text-sm text-gray-500 mt-2 max-w-md mx-auto">
-            Aap Guppshup platform owner hain — customer data hamesha us client
-            business ke admin ke paas hota hai. Kisi bhi client business ko
-            manage karne ke liye Clients panel use karein.
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/admin/clients"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7047EB] text-white font-semibold px-5 py-2.5 shadow-sm hover:bg-[#5B21E6] transition-colors"
-            >
-              <Building2 className="w-4 h-4" /> Clients Panel kholiye
-            </Link>
-            <Link
-              href="/admin/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 text-gray-700 font-semibold px-5 py-2.5 hover:bg-gray-50 transition-colors"
-            >
-              Dashboard
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
