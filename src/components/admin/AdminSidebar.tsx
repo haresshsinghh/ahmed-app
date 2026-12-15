@@ -30,7 +30,12 @@ const navItems = [
     icon: Building2,
     superAdminOnly: true,
   },
-  { href: "/admin/customers", label: "Customers", icon: Users },
+  {
+    href: "/admin/customers",
+    label: "Customers",
+    icon: Users,
+    shopAdminOnly: true,
+  },
   { href: "/admin/transactions", label: "New Transaction", icon: Receipt },
   { href: "/admin/scratch", label: "Scratch Cards", icon: Ticket },
   { href: "/admin/gifts", label: "Gifts & Rewards", icon: Gift },
@@ -78,9 +83,11 @@ export default function AdminSidebar() {
   const { data: session } = useSession();
   const isSuperAdmin = session?.user?.role === "super_admin";
 
-  const visibleNavItems = navItems.filter(
-    (item) => !item.superAdminOnly || isSuperAdmin
-  );
+  const visibleNavItems = navItems.filter((item) => {
+    if (item.superAdminOnly && !isSuperAdmin) return false;
+    if (item.shopAdminOnly && isSuperAdmin) return false;
+    return true;
+  });
 
   const handleLogout = () => {
     localStorage.removeItem("admin_session");

@@ -13,15 +13,19 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
 
-    let query = "SELECT * FROM customers WHERE shop_id = ?";
+    let query = `SELECT c.*, COALESCE(w.available_points, 0) AS available_points,
+      COALESCE(w.total_earned_points, 0) AS total_earned_points
+      FROM customers c
+      LEFT JOIN loyalty_wallets w ON w.customer_id = c.id
+      WHERE c.shop_id = ?`;
     const params: any[] = [shopId];
 
     if (search) {
-      query += " AND (name LIKE ? OR mobile LIKE ?)";
+      query += " AND (c.name LIKE ? OR c.mobile LIKE ?)";
       params.push(`%${search}%`, `%${search}%`);
     }
 
-    query += " ORDER BY created_at DESC";
+    query += " ORDER BY c.created_at DESC";
 
     const customers = await db.prepare(query).all(...params) as any[];
     return NextResponse.json(customers);
