@@ -789,7 +789,7 @@ function DemoSlider() {
       </div>
 
       {/* Coins — in front of the card, in the outer lanes so they stay clearly visible */}
-      <div className="absolute -inset-x-6 -top-16 bottom-6 z-10 pointer-events-none overflow-hidden">
+      <div className="absolute -inset-x-6 -top-16 bottom-[76px] z-10 pointer-events-none overflow-hidden">
         {coinData.map((c) => (
           <span
             key={c.key}
