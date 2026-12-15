@@ -713,13 +713,14 @@ function DemoSlider() {
 
   const coinData = useMemo(
     () =>
-      Array.from({ length: 9 }, (_, i) => ({
+      Array.from({ length: 10 }, (_, i) => ({
         key: i,
-        left: 8 + (i * 94) / 9,
-        delay: (i * 1.15) % 6.5,
-        dur: 5.5 + (i % 3) * 0.9,
-        sx: -20 + (i % 5) * 14,
-        size: 14 + (i % 4) * 4,
+        // Edge-biased spread: clear the interactive centre of the card
+        left: [6, 13, 20, 28, 42, 58, 72, 80, 87, 94][i],
+        delay: (i * 0.9) % 5.5,
+        dur: 5 + (i % 3) * 0.8,
+        sx: -16 + (i % 4) * 12,
+        size: 26 + (i % 4) * 6,
       })),
     []
   );
@@ -738,17 +739,20 @@ function DemoSlider() {
         touchX.current = null;
       }}
     >
-      {/* Coins background */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-80">
+      {/* Coins floating — extends above & around the card so they stay visible */}
+      <div className="absolute -inset-x-4 -top-16 bottom-0 pointer-events-none overflow-hidden">
         {coinData.map((c) => (
           <span
             key={c.key}
-            className="absolute bottom-4 rounded-full flex items-center justify-center text-[8px] font-extrabold text-amber-800 bg-gradient-to-br from-amber-200 to-amber-400 shadow-md"
+            className="absolute bottom-2 rounded-full flex items-center justify-center font-black bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-500 ring-2 ring-amber-200 shadow-[0_2px_10px_rgba(180,120,0,0.45)]"
             style={{
               left: `${c.left}%`,
               width: c.size,
               height: c.size,
-              animation: `coin-rise ${c.dur}s linear ${c.delay}s infinite`,
+              fontSize: Math.round(c.size * 0.44),
+              color: "#7c4a03",
+              textShadow: "0 1px 1px rgba(255,255,255,0.55)",
+              animation: `coin-rise ${c.dur}s ease-in ${c.delay}s infinite`,
               ["--sx" as string]: `${c.sx}px`,
             }}
           >
