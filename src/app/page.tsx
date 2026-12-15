@@ -261,11 +261,24 @@ function Confetti() {
 function ScratchCard() {
   const [prizeIndex, setPrizeIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const scratchingRef = useRef(false);
   const progressRef = useRef(0);
   const revealedRef = useRef(false);
   const lastCheckRef = useRef(0);
+
+  const handleTilt = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: py * -10, ry: px * 12 });
+  };
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
 
   const P = PRIZES[prizeIndex];
 
@@ -366,8 +379,14 @@ function ScratchCard() {
   }, [prizeIndex]);
 
   return (
-    <div className="relative w-full max-w-sm mx-auto">
-      <div className="glass-card rounded-3xl p-5 sm:p-6 shadow-2xl animate-float">
+    <div className="relative w-full max-w-sm mx-auto" style={{ perspective: "900px" }}>
+      <div
+        ref={cardRef}
+        onMouseMove={handleTilt}
+        onMouseLeave={resetTilt}
+        className="glass-card rounded-3xl p-5 sm:p-6 shadow-2xl will-change-transform transition-transform duration-200 ease-out hover:shadow-[0_30px_60px_-15px_rgba(112,71,235,0.25)]"
+        style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+      >
         <div className="flex items-center justify-between mb-4 gap-2">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
@@ -434,7 +453,7 @@ function ScratchCard() {
         </div>
       </div>
 
-      <div className="absolute -bottom-4 -right-1 sm:-right-5 glass-card rounded-2xl p-3 animate-float-delayed shadow-xl">
+      <div className="absolute -bottom-4 -right-1 sm:-right-5 glass-card rounded-2xl p-3 shadow-xl">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
             <Award className="w-3.5 h-3.5 text-white" />
