@@ -821,7 +821,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F4FB] text-gray-900 overflow-x-hidden">
       {/* ─── NAVBAR ─── */}
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -995,7 +995,7 @@ export default function Home() {
       </section>
 
       {/* ─── INDUSTRIES / FOR EVERY BUSINESS ─── */}
-      <section id="businesses" className="py-14 lg:py-20">
+      <section id="businesses" className="py-14 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Reveal>
             <div className="text-center mb-12">
@@ -1014,7 +1014,7 @@ export default function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {industries.map((ind, i) => (
               <Reveal key={i} delay={i * 60}>
-                <div className="group h-full bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center">
+                <div className="group h-full bg-white rounded-2xl p-5 border border-purple-100 shadow-[0_2px_14px_-4px_rgba(112,71,235,0.14)] hover:shadow-[0_14px_30px_-8px_rgba(112,71,235,0.28)] hover:-translate-y-1 transition-all duration-300 text-center">
                   <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center mx-auto mb-3 group-hover:bg-[#7047EB] group-hover:text-white transition-colors">
                     <ind.icon className="w-6 h-6 text-[#7047EB] group-hover:text-white transition-colors" />
                   </div>
@@ -1027,7 +1027,7 @@ export default function Home() {
       </section>
 
       {/* ─── STATS BAND ─── */}
-      <section className="py-8 border-y border-gray-100 bg-gray-50/50">
+      <section className="py-8 border-y border-purple-100/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((s, i) => (
@@ -1045,7 +1045,7 @@ export default function Home() {
       </section>
 
       {/* ─── FEATURES ─── */}
-      <section id="features" className="py-20 lg:py-28">
+      <section id="features" className="py-20 lg:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Reveal>
             <div className="text-center mb-14">
@@ -1064,7 +1064,7 @@ export default function Home() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((f, i) => (
               <Reveal key={i} delay={i * 80}>
-                <div className="group h-full bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-purple-500/10 hover:-translate-y-1 transition-all duration-300">
+                <div className="group h-full bg-white rounded-2xl p-6 border border-purple-100 shadow-[0_2px_14px_-4px_rgba(112,71,235,0.14)] hover:shadow-[0_16px_32px_-8px_rgba(112,71,235,0.28)] hover:-translate-y-1 transition-all duration-300">
                   <div className={`w-14 h-14 rounded-2xl ${f.bg} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
                     <f.icon className={`w-7 h-7 ${f.iconColor}`} />
                   </div>
@@ -1078,7 +1078,7 @@ export default function Home() {
       </section>
 
       {/* ─── HOW IT WORKS ─── */}
-      <section id="how-it-works" className="py-20 lg:py-28 bg-gray-50/50">
+      <section id="how-it-works" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Reveal>
             <div className="text-center mb-14">
@@ -1097,7 +1097,7 @@ export default function Home() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((step, i) => (
               <Reveal key={i} delay={i * 120}>
-                <div className="relative h-full text-center p-6 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all">
+                <div className="relative h-full text-center p-6 bg-white rounded-2xl border border-purple-100 shadow-[0_2px_14px_-4px_rgba(112,71,235,0.14)] hover:shadow-[0_14px_30px_-8px_rgba(112,71,235,0.28)] transition-all">
                   {i < steps.length - 1 && (
                     <div className="hidden lg:block absolute top-1/2 -right-3.5 w-7 h-0.5 bg-gradient-to-r from-purple-200 to-blue-200" />
                   )}
@@ -1117,7 +1117,7 @@ export default function Home() {
       </section>
 
       {/* ─── BENEFITS + DASHBOARD ─── */}
-      <section className="py-20 lg:py-28">
+      <section className="py-20 lg:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <Reveal>
@@ -1152,7 +1152,7 @@ export default function Home() {
                 <div className="absolute -top-6 -right-6 w-40 h-40 bg-purple-200/40 rounded-full blur-2xl" />
                 <div className="absolute -bottom-6 -left-6 w-40 h-40 bg-green-200/40 rounded-full blur-2xl" />
 
-                <div className="relative bg-white rounded-3xl border border-gray-100 shadow-2xl shadow-purple-500/10 p-6 sm:p-8">
+                <div className="relative bg-white rounded-3xl border border-purple-100 shadow-[0_20px_50px_-12px_rgba(112,71,235,0.25)] p-6 sm:p-8">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-11 h-11 rounded-xl bg-purple-100 flex items-center justify-center">
                       <Shield className="w-5 h-5 text-[#7047EB]" />
@@ -1199,7 +1199,7 @@ export default function Home() {
       </section>
 
       {/* ─── TESTIMONIALS ─── */}
-      <section id="reviews" className="py-20 lg:py-28 bg-gray-50/50">
+      <section id="reviews" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Reveal>
             <div className="text-center mb-14">
@@ -1215,7 +1215,7 @@ export default function Home() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {testimonials.map((t, i) => (
               <Reveal key={i} delay={i * 100}>
-                <div className="h-full bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-xl transition-shadow flex flex-col">
+                <div className="h-full bg-white rounded-2xl p-6 border border-purple-100 shadow-[0_2px_14px_-4px_rgba(112,71,235,0.14)] hover:shadow-[0_14px_30px_-8px_rgba(112,71,235,0.28)] transition-all flex flex-col">
                   <Quote className="w-7 h-7 text-purple-200 mb-3" />
                   <p className="text-gray-700 mb-5 leading-relaxed flex-1 text-sm">{t.text}</p>
                   <div className="flex gap-1 mb-4">
@@ -1240,7 +1240,7 @@ export default function Home() {
       </section>
 
       {/* ─── CTA ─── */}
-      <section className="py-20 lg:py-28">
+      <section className="py-20 lg:py-28 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <Reveal>
             <div className="relative bg-gradient-to-br from-[#7047EB] to-[#3B82F6] rounded-3xl p-8 sm:p-12 text-center overflow-hidden shadow-2xl shadow-purple-500/30">
