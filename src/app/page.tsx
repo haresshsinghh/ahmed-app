@@ -713,14 +713,14 @@ function DemoSlider() {
 
   const coinData = useMemo(
     () =>
-      Array.from({ length: 9 }, (_, i) => ({
+      Array.from({ length: 7 }, (_, i) => ({
         key: i,
-        // Evenly spread across the whole card — full coins, no gaps, never clipped
-        left: 5 + (i * 85) / 8,
-        delay: (i * 0.8) % 5.5,
-        dur: 5 + (i % 3) * 0.8,
-        sx: -14 + (i % 4) * 10,
-        size: 24 + (i % 4) * 4,
+        // Fill the whole card width evenly — no empty gap in the middle, no edge clipping
+        left: 8 + (i * 80) / 6,
+        delay: (i * 0.85) % 5.5,
+        dur: 5 + (i % 3) * 0.7,
+        sx: -6 + (i % 3) * 6,
+        size: 30,
       })),
     []
   );
