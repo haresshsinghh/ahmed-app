@@ -713,14 +713,14 @@ function DemoSlider() {
 
   const coinData = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, i) => ({
+      Array.from({ length: 9 }, (_, i) => ({
         key: i,
-        // Outer side lanes only — keep the card's demo area clear
-        left: [2, 6, 10, 90, 94, 98][i],
-        delay: (i * 0.9) % 5.5,
+        // Evenly spread across the whole card — full coins, no gaps, never clipped
+        left: 5 + (i * 85) / 8,
+        delay: (i * 0.8) % 5.5,
         dur: 5 + (i % 3) * 0.8,
-        sx: -18 + (i % 4) * 14,
-        size: 28 + (i % 4) * 7,
+        sx: -14 + (i % 4) * 10,
+        size: 24 + (i % 4) * 4,
       })),
     []
   );
@@ -788,8 +788,8 @@ function DemoSlider() {
         </div>
       </div>
 
-      {/* Coins — in front of the card, in the outer lanes so they stay clearly visible */}
-      <div className="absolute -inset-x-6 -top-16 bottom-[76px] z-10 pointer-events-none overflow-hidden">
+      {/* Coins — in front of the card, spread evenly across its full width */}
+      <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
         {coinData.map((c) => (
           <span
             key={c.key}
