@@ -300,29 +300,6 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Floating chips */}
-              <div className="absolute -left-16 top-14 glass-card-dark rounded-2xl p-3 animate-float-delayed shadow-xl">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md">
-                    <Zap className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-gray-900 text-xs font-bold">Points Earned</p>
-                    <p className="text-gray-500 text-[11px]">+500 this week</p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute -right-14 bottom-24 glass-card-dark rounded-2xl p-3 animate-float shadow-xl">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center shadow-md">
-                    <Gift className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-gray-900 text-xs font-bold">Gift Redeemed</p>
-                    <p className="text-gray-500 text-[11px]">Gift card • ₹199</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
