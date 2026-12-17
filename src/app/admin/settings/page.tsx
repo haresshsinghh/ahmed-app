@@ -21,6 +21,8 @@ import {
   Trophy,
   MessageCircle,
   Users,
+  Upload,
+  X,
 } from "lucide-react";
 
 async function apiFetch(path: string, options?: RequestInit) {
@@ -71,6 +73,34 @@ export default function SettingsPage() {
   const [logoUrl, setLogoUrl] = useState("");
   const [primaryColor, setPrimaryColor] = useState("#7047EB");
   const [secondaryColor, setSecondaryColor] = useState("#3B82F6");
+
+  // Logo upload
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleLogoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Upload fail hua");
+      }
+      setLogoUrl(data.url);
+      setMessage({ type: "success", text: "Logo upload ho gaya! Sidebar aur customer side par ab dikhega." });
+      setTimeout(() => setMessage(null), 3000);
+    } catch (err: any) {
+      setUploadError(err.message || "Upload fail hua");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   useEffect(() => {
     loadSettings();
@@ -488,16 +518,63 @@ export default function SettingsPage() {
 
             <div className="space-y-3">
               <div className="space-y-2">
-                <Label className="text-sm">Logo URL</Label>
-                <div className="relative">
-                  <ImageIcon className="absolute left-4 top-3.5 w-4 h-4 text-gray-400" />
-                  <Input
+                <Label className="text-sm">Logo</Label>
+                <div className="flex items-center gap-3">
+                  {/* Live preview / placeholder */}
+                  <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
+                    {logoUrl ? (
+                      <img
+                        src={logoUrl}
+                        alt="Shop logo"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <ImageIcon className="w-5 h-5 text-gray-400" />
+                    )}
+                  </div>
+                  {/* File upload */}
+                  <label className="flex-1">
+                    <input
+                      type="file"
+                      accept="image/png, image/jpeg, image/webp, image/gif"
+                      className="hidden"
+                      onChange={handleLogoFile}
+                      disabled={uploading}
+                    />
+                    <span
+                      className={`inline-flex w-full items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-medium cursor-pointer transition-colors ${
+                        uploading
+                          ? "bg-gray-100 text-gray-400 cursor-wait"
+                          : "border-purple-300 text-purple-700 hover:bg-purple-50"
+                      }`}
+                    >
+                      <Upload className="w-4 h-4" />
+                      {uploading ? "Upload ho raha hai..." : "Logo upload karein (PNG/JPG)"}
+                    </span>
+                  </label>
+                  {logoUrl && (
+                    <button
+                      onClick={() => setLogoUrl("")}
+                      className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-colors"
+                      title="Logo hataayein"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+                <p className="text-[11px] text-gray-400">
+                  Ya seedha URL paste karein —{" "}
+                  <input
                     value={logoUrl}
                     onChange={(e) => setLogoUrl(e.target.value)}
-                    className="pl-11"
+                    className="w-full mt-1 px-2 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-xs focus:border-purple-300 focus:bg-white outline-none"
                     placeholder="https://…/logo.png"
                   />
-                </div>
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex items-center gap-3 rounded-xl border border-gray-200 p-2.5">
