@@ -201,8 +201,8 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Floating golden loyalty card */}
-            <div className="relative hidden xl:block animate-float">
+            {/* Golden loyalty card */}
+            <div className="relative hidden xl:block">
               <div className="absolute -inset-8 bg-gradient-to-br from-amber-400/25 to-white/10 rounded-[3rem] blur-2xl" />
               <div
                 className="relative w-[300px] rounded-3xl p-5 shadow-2xl border border-amber-200/60"
