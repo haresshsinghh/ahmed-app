@@ -39,8 +39,40 @@ const DEMO_ACCOUNTS = [
   },
 ];
 
-/* ─── Points Count-Up (rewards card) ─── */
-function CountUp({ target, duration = 1600 }: { target: number; duration?: number }) {
+/* ─── Points section — number, progress bar aur remaining sab ek hi animated value se ─── */
+const POINTS_TARGET = 1250;
+const NEXT_REWARD = 1500;
+
+function PointsCard() {
+  const points = useCountUp(POINTS_TARGET);
+  const pct = Math.min((points / NEXT_REWARD) * 100, 100);
+  const remaining = Math.max(NEXT_REWARD - points, 0);
+
+  return (
+    <div className="mt-5 bg-white/35 rounded-2xl p-4 border border-white/50">
+      <p className="text-amber-800/80 text-[10px] font-bold uppercase tracking-wider">
+        Available Points
+      </p>
+      <div className="flex items-end gap-1.5 mt-1">
+        <span className="text-4xl font-extrabold text-amber-900 leading-none">
+          {points.toLocaleString("en-IN")}
+        </span>
+        <span className="text-amber-800/70 text-xs mb-1">pts</span>
+      </div>
+      <div className="mt-3 h-1.5 rounded-full bg-amber-900/15 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-amber-500 to-pink-400"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <p className="text-amber-800/70 text-[9px] mt-1.5 font-medium">
+        {remaining.toLocaleString("en-IN")} pts to your next reward
+      </p>
+    </div>
+  );
+}
+
+function useCountUp(target: number, duration = 1600) {
   const [val, setVal] = useState(0);
   useEffect(() => {
     const start = performance.now();
@@ -51,7 +83,7 @@ function CountUp({ target, duration = 1600 }: { target: number; duration?: numbe
     };
     requestAnimationFrame(tick);
   }, [target, duration]);
-  return <>{val.toLocaleString("en-IN")}</>;
+  return val;
 }
 
 export default function LoginPage() {
@@ -243,23 +275,7 @@ export default function LoginPage() {
                 </div>
 
                 {/* Points */}
-                <div className="mt-5 bg-white/35 rounded-2xl p-4 border border-white/50">
-                  <p className="text-amber-800/80 text-[10px] font-bold uppercase tracking-wider">
-                    Available Points
-                  </p>
-                  <div className="flex items-end gap-1.5 mt-1">
-                    <span className="text-4xl font-extrabold text-amber-900 leading-none">
-                      <CountUp target={1250} />
-                    </span>
-                    <span className="text-amber-800/70 text-xs mb-1">pts</span>
-                  </div>
-                  <div className="mt-3 h-1.5 rounded-full bg-amber-900/15 overflow-hidden">
-                    <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-amber-500 to-pink-400" />
-                  </div>
-                  <p className="text-amber-800/70 text-[9px] mt-1.5 font-medium">
-                    250 pts to your next reward
-                  </p>
-                </div>
+                <PointsCard />
 
                 {/* Rewards */}
                 <div className="mt-3 space-y-2">
