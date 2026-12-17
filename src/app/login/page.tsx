@@ -13,11 +13,13 @@ import {
   Store,
   Shield,
   Users,
-  Wrench,
   Sparkles,
   ArrowRight,
   Zap,
   Gift,
+  Layers,
+  BarChart3,
+  ChevronLeft,
 } from "lucide-react";
 
 const DEMO_ACCOUNTS = [
@@ -78,20 +80,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex antialiased">
       {/* ============ LEFT: Branding panel ============ */}
-      <div
-        className="hidden lg:flex lg:w-[52%] relative overflow-hidden"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 20% 20%, rgba(124,58,237,0.55) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 85% 80%, rgba(59,130,246,0.45) 0%, transparent 60%), linear-gradient(155deg, #14063A 0%, #2B1170 45%, #5B21B6 75%, #4338CA 100%)",
-        }}
-      >
-        {/* Animated orbs */}
+      <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden bg-gradient-to-br from-[#7047EB] to-[#3B82F6]">
+        {/* Soft white orbs — same softness as main page hero */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div
             className="absolute -top-24 -right-24 w-[440px] h-[440px] rounded-full animate-float-slow"
             style={{
               background:
-                "radial-gradient(circle, rgba(168,85,247,0.55) 0%, transparent 65%)",
+                "radial-gradient(circle, rgba(255,255,255,0.22) 0%, transparent 65%)",
               filter: "blur(50px)",
             }}
           />
@@ -99,7 +95,7 @@ export default function LoginPage() {
             className="absolute bottom-[-120px] left-[10%] w-[380px] h-[380px] rounded-full animate-float-delayed"
             style={{
               background:
-                "radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 65%)",
+                "radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 65%)",
               filter: "blur(50px)",
             }}
           />
@@ -107,13 +103,13 @@ export default function LoginPage() {
             className="absolute top-1/3 left-[45%] w-[260px] h-[260px] rounded-full animate-pulse-glow"
             style={{
               background:
-                "radial-gradient(circle, rgba(251,191,36,0.18) 0%, transparent 70%)",
+                "radial-gradient(circle, rgba(251,191,36,0.28) 0%, transparent 70%)",
               filter: "blur(40px)",
             }}
           />
-          {/* Grid pattern */}
+          {/* Subtle grid pattern */}
           <div
-            className="absolute inset-0 opacity-[0.06]"
+            className="absolute inset-0 opacity-[0.05]"
             style={{
               backgroundImage:
                 "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
@@ -145,9 +141,9 @@ export default function LoginPage() {
           <div className="grid grid-cols-[1.2fr_1fr] gap-10 items-center my-10">
             <div>
               <div className="inline-flex items-center gap-2 glass-card rounded-full px-4 py-2 mb-6 animate-scale-in">
-                <Zap className="w-3.5 h-3.5 text-amber-300" />
+                <Layers className="w-3.5 h-3.5 text-amber-300" />
                 <span className="text-white/90 text-xs font-semibold tracking-wide">
-                  Loyalty. Rewards. Growth.
+                  Har Business ke liye
                 </span>
               </div>
 
@@ -155,23 +151,23 @@ export default function LoginPage() {
                 className="text-white text-5xl xl:text-[3.4rem] font-extrabold leading-[1.05] tracking-tight mb-5"
                 style={{ fontFamily: "var(--font-poppins)" }}
               >
-                Manage Your Shop{" "}
-                <span className="animate-gradient bg-gradient-to-r from-amber-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
-                  Like a Pro
+                Loyal Customers,{" "}
+                <span className="animate-gradient bg-gradient-to-r from-amber-200 via-white to-purple-100 bg-clip-text text-transparent">
+                  Happy Business
                 </span>
               </h2>
 
               <p className="text-white/60 text-[15px] leading-relaxed max-w-[300px] mb-8">
-                Track customers, grow loyalty with scratch cards &amp; rewards,
-                and keep every customer coming back to your business.
+                Points, scratch cards, referral aur auto WhatsApp — sab kuch ek
+                hi platform par. Har customer wapas aaye.
               </p>
 
               {/* Feature pills */}
               <div className="space-y-3">
                 {[
-                  { icon: Users, text: "Customer Management", sub: "Profiles, history & spend" },
-                  { icon: Gift, text: "Loyalty & Rewards", sub: "Scratch cards & gift redemptions" },
-                  { icon: Wrench, text: "Sales Tracking", sub: "Invoices, points & status" },
+                  { icon: Users, text: "Customers & Points", sub: "Profiles, history & spend" },
+                  { icon: Gift, text: "Rewards & Gifts", sub: "Scratch cards & redemptions" },
+                  { icon: BarChart3, text: "Sales & Reports", sub: "Transactions, points & trends" },
                 ].map(({ icon: Icon, text, sub }, i) => (
                   <div
                     key={text}
@@ -345,20 +341,38 @@ export default function LoginPage() {
             </div>
             <div>
               <h1 className="font-extrabold text-xl text-gray-900" style={{ fontFamily: "var(--font-poppins)" }}>
-                Guppshup
+                Guppshup <span className="text-[#7047EB]">Loyalty</span>
               </h1>
-              <p className="text-gray-400 text-[10px] font-semibold tracking-[0.15em] uppercase -mt-0.5">
-                Loyalty Platform
+              <p className="text-gray-400 text-[10px] font-semibold tracking-wide -mt-0.5">
+                Har Business ke liye
               </p>
             </div>
           </div>
+
+          {/* Back to home */}
+          <Link
+            href="/"
+            className="lg:hidden flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-[#7047EB] mb-5 transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+            Homepage par wapas jaayein
+          </Link>
+
+          {/* Back to home — desktop */}
+          <Link
+            href="/"
+            className="hidden lg:flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-[#7047EB] mb-4 transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+            Homepage par wapas
+          </Link>
 
           {/* Card */}
           <div className="bg-white rounded-3xl shadow-xl shadow-gray-300/30 border border-gray-100 p-7 sm:p-8">
             <div className="mb-7">
               <div className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-600 text-xs font-bold px-3 py-1.5 rounded-full mb-4">
                 <Sparkles className="w-3.5 h-3.5" />
-                Shop Admin Portal
+                Business Dashboard
               </div>
               <h2
                 className="text-[1.65rem] font-extrabold text-gray-900 mb-1.5"
@@ -367,7 +381,7 @@ export default function LoginPage() {
                 Welcome back 👋
               </h2>
               <p className="text-gray-500 text-sm">
-                Sign in to manage your shop &amp; loyalty program
+                Apne business ke loyalty program ko manage karein
               </p>
             </div>
 
@@ -459,7 +473,7 @@ export default function LoginPage() {
                   transition-all duration-200"
               >
                 <Store className="w-4 h-4 mr-2" />
-                New shop? Register here
+                Naya business? Yahan register karein
               </Button>
             </Link>
           </div>
