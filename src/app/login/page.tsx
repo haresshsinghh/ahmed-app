@@ -136,7 +136,13 @@ export default function LoginPage() {
         <div className="relative z-10 flex flex-col justify-between p-10 xl:p-14 w-full">
           {/* Logo */}
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shadow-lg">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg"
+              style={{
+                background: "#2A2178",
+                border: "1px solid rgba(255,255,255,0.2)",
+              }}
+            >
               <Store className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -155,7 +161,13 @@ export default function LoginPage() {
           {/* Middle: headline + phone mockup + features */}
           <div className="grid grid-cols-[1.2fr_1fr] gap-10 items-center my-10">
             <div>
-              <div className="inline-flex items-center gap-2 glass-card rounded-full px-4 py-2 mb-6 animate-scale-in">
+              <div
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-6 animate-scale-in"
+                style={{
+                  background: "#2A2178",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                }}
+              >
                 <Layers className="w-3.5 h-3.5 text-amber-300" />
                 <span className="text-white/90 text-xs font-semibold tracking-wide">
                   Har Business ke liye
@@ -186,15 +198,20 @@ export default function LoginPage() {
                 ].map(({ icon: Icon, text, sub }, i) => (
                   <div
                     key={text}
-                    className="glass-card rounded-2xl p-4 flex items-center gap-4 animate-slide-right hover:bg-white/15 transition-colors cursor-default"
-                    style={{ animationDelay: `${i * 0.12}s` }}
+                    className="rounded-2xl p-4 flex items-center gap-4 animate-slide-right hover:bg-[#2C2380] transition-colors cursor-default"
+                    style={{
+                      background: "linear-gradient(145deg, #2A2178 0%, #1C1550 100%)",
+                      border: "1px solid rgba(255,255,255,0.16)",
+                      boxShadow: "0 10px 30px rgba(12,8,44,0.45)",
+                      animationDelay: `${i * 0.12}s`,
+                    }}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-white/25 to-white/10 flex items-center justify-center border border-white/20 shrink-0">
-                      <Icon className="w-5 h-5 text-white" />
+                    <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/15 shrink-0">
+                      <Icon className="w-5 h-5 text-amber-300" />
                     </div>
                     <div>
-                      <p className="text-white font-semibold text-sm">{text}</p>
-                      <p className="text-white/45 text-xs mt-0.5">{sub}</p>
+                      <p className="text-white font-bold text-sm">{text}</p>
+                      <p className="text-white/70 text-xs mt-0.5">{sub}</p>
                     </div>
                   </div>
                 ))}
