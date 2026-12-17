@@ -448,7 +448,7 @@ export default function SettingsPage() {
           <div className="bg-gray-50 rounded-xl p-4 text-sm text-gray-600 space-y-1">
             <p className="font-medium text-gray-800">Kaise connect karein:</p>
             <ol className="list-decimal pl-5 space-y-1 text-gray-500">
-              <li>ChatPilot (chatpilot.guppshup.in) mein aapka account + WhatsApp number connect karo</li>
+              <li>ChatPilot settings mein aapka account + WhatsApp number connect karo</li>
               <li>Wahan Settings → API keys se ek nayi key banayein (<code>cp_live_…</code>)</li>
               <li>Usse niche paste karo, apna number chuno, save + test karo</li>
             </ol>

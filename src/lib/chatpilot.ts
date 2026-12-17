@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 
 /**
  * ChatPilot (WATI) public API client — Guppshup Loyalty se WhatsApp messages
- * bhejne ke liye. Same server par chatpilot.guppshup.in chal raha hai,
+ * bhejne ke liye. Same server par ChatPilot chal raha hai,
  * isliye internal calls localhost par jaati hain (fast + secure, public
  * network nahi).
  *
