@@ -247,6 +247,14 @@ async function main() {
     ALTER TABLE points_configurations ADD COLUMN IF NOT EXISTS referral_points INTEGER DEFAULT 100;
   `);
 
+  // ChatPilot (WhatsApp Business API) integration — har shop apni apni
+  // ChatPilot organization ki API key + WhatsApp number (channel) store kare.
+  // Messages is shop ke apne number se bheje jaate hain.
+  await pool.query(`
+    ALTER TABLE shops ADD COLUMN IF NOT EXISTS chatpilot_api_key TEXT DEFAULT '';
+    ALTER TABLE shops ADD COLUMN IF NOT EXISTS chatpilot_channel_id TEXT DEFAULT '';
+  `);
+
   // Referral program: one row per (shop, referrer, referred mobile)
   await pool.query(`
     CREATE TABLE IF NOT EXISTS referrals (

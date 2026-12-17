@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
 import { levelForSpend, levelBonusPercent } from "@/lib/levels";
+import { ensureChatPilotColumns, sendText } from "@/lib/chatpilot";
 
 // POST /api/transactions - Create repair transaction
 export async function POST(request: Request) {
@@ -12,6 +13,9 @@ export async function POST(request: Request) {
     if (!session?.user || !shopId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Ensure chatpilot columns exist (idempotent) before we read them below.
+    await ensureChatPilotColumns();
 
     const body = await request.json();
     const { customer_mobile, customer_name, mobile_brand, mobile_model, repair_description, repair_charges, discount = 0, payment_mode } = body;
@@ -156,12 +160,13 @@ export async function POST(request: Request) {
       "UPDATE repair_transactions SET points_earned = ? WHERE id = ?"
     ).run(pointsEarned, transactionId);
 
-    // Auto WhatsApp notification (mock mode — logged in whatsapp_logs).
-    // Enabled per-client from Settings; no extra API call needed on the
-    // transactions page anymore.
+    // Auto WhatsApp notification.
+    // Client ne ChatPilot connect kiya hai (API key set hai) toh real message
+    // usi client ke apne WhatsApp number se jaayega (ChatPilot public API).
+    // Nahi toh mock log rehta hai (pehle ki tarah).
     let whatsappAutoSent = false;
     if (config?.whatsapp_enabled && pointsEarned > 0) {
-      const shop = await db.prepare("SELECT name FROM shops WHERE id = ?").get(shopId) as any;
+      const shop = await db.prepare("SELECT name, chatpilot_api_key, chatpilot_channel_id FROM shops WHERE id = ?").get(shopId) as any;
       const scratchCode = (await db.prepare("SELECT unique_code FROM scratch_cards WHERE transaction_id = ?").get(transactionId))?.unique_code;
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
       const scratchLine = scratchCode ? `\nBonus scratch card: ${baseUrl}/customer/scratch/${scratchCode}` : "";
@@ -185,12 +190,36 @@ ${lowReminder}
 
 Rewards dekhein: ${baseUrl}/customer/rewards
 Powered by Guppshup Loyalty`;
+
+      let logStatus = "auto_mock_sent";
+      let logError = "";
+      if (shop?.chatpilot_api_key) {
+        try {
+          const res = await sendText({
+            apiKey: shop.chatpilot_api_key,
+            channelId: shop.chatpilot_channel_id || undefined,
+            to: customer.mobile,
+            body: message,
+            idempotencyKey: `txn-${transactionId}-${Date.now()}`,
+          });
+          if (res.ok) {
+            logStatus = "sent";
+          } else {
+            logStatus = "failed";
+            logError = res.error || "";
+          }
+        } catch (e: any) {
+          logStatus = "failed";
+          logError = e.message || "ChatPilot call fail";
+        }
+      }
+
       const waLogId = uuidv4();
       await db.prepare(`
-        INSERT INTO whatsapp_logs (id, shop_id, transaction_id, customer_id, recipient, message_content, status, message_type)
-        VALUES (?, ?, ?, ?, ?, ?, 'auto_mock_sent', 'points_earned')
-      `).run(waLogId, shopId, transactionId, customer.id, customer.mobile, message);
-      whatsappAutoSent = true;
+        INSERT INTO whatsapp_logs (id, shop_id, transaction_id, customer_id, recipient, message_content, status, message_type, error_message)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'points_earned', ?)
+      `).run(waLogId, shopId, transactionId, customer.id, customer.mobile, message, logStatus, logError);
+      whatsappAutoSent = logStatus === "sent" || logStatus === "auto_mock_sent";
     }
 
     const transaction = await db.prepare("SELECT * FROM repair_transactions WHERE id = ?").get(transactionId) as any;

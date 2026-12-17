@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -64,6 +64,58 @@ export default function SettingsPage() {
   const [referralEnabled, setReferralEnabled] = useState(true);
   const [referralPoints, setReferralPoints] = useState(100);
 
+  // ChatPilot (WhatsApp Business API)
+  const [cpApiKey, setCpApiKey] = useState("");
+  const [cpChannel, setCpChannel] = useState("");
+  const [cpNumbers, setCpNumbers] = useState<any[]>([]);
+  const [cpStatus, setCpStatus] = useState<"idle" | "loading" | "saving" | "testing">("idle");
+  const [cpMsg, setCpMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [cpTestNumber, setCpTestNumber] = useState("");
+
+  const loadChatPilot = useCallback(async () => {
+    try {
+      const d = await apiFetch("/api/shop/chatpilot");
+      setCpNumbers(Array.isArray(d.numbers) ? d.numbers : []);
+      setCpChannel(d.channelId || "");
+      // API key sirf saved status dikhate hain — value UI mein mask karte hain
+      if (d.configured && !cpApiKey) setCpApiKey("••••••••••••••••");
+    } catch {
+      /* not configured yet — fine */
+    }
+  }, [cpApiKey]);
+
+  const saveChatPilot = async (doTest: boolean) => {
+    setCpStatus(doTest ? "testing" : "saving");
+    setCpMsg(null);
+    try {
+      const body: any = { channelId: cpChannel };
+      // Masked value bheji hai toh purani key chhod do
+      if (cpApiKey && cpApiKey !== "••••••••••••••••") body.apiKey = cpApiKey;
+      if (doTest) {
+        body.test = true;
+        if (cpTestNumber) body.testNumber = cpTestNumber;
+      }
+      const res = await apiFetch("/api/shop/chatpilot", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      if (doTest && res.test) {
+        setCpMsg(
+          res.test.ok
+            ? { type: "success", text: "Test message bhej diya! Customer ke phone par abhi check karo." }
+            : { type: "error", text: `Test fail: ${res.test.error}` }
+        );
+      } else {
+        setCpMsg({ type: "success", text: "ChatPilot saved! Ab WhatsApp messages aapke number se jaayenge." });
+      }
+      if (body.apiKey) loadChatPilot(); // number refresh
+    } catch (e: any) {
+      setCpMsg({ type: "error", text: e.message });
+    } finally {
+      setCpStatus("idle");
+    }
+  };
+
   // Shop Settings
   const [shopName, setShopName] = useState("");
   const [shopAddress, setShopAddress] = useState("");
@@ -104,6 +156,8 @@ export default function SettingsPage() {
 
   useEffect(() => {
     loadSettings();
+    loadChatPilot();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadSettings = async () => {
@@ -371,6 +425,120 @@ export default function SettingsPage() {
             <p className="text-sm text-gray-500">
               Jab customer ke saath isse kam points bache ho, WhatsApp mein ek nudge bheja jata hai
             </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* WhatsApp & ChatPilot */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F9F0] flex items-center justify-center">
+              <MessageCircle className="w-5 h-5 text-[#16B978]" />
+            </div>
+            <div>
+              <CardTitle className="text-xl text-gray-900">WhatsApp &amp; ChatPilot</CardTitle>
+              <p className="text-sm text-gray-500">
+                Apne WhatsApp Business number se hi customers tak pahuncho — ChatPilot ke through
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="bg-gray-50 rounded-xl p-4 text-sm text-gray-600 space-y-1">
+            <p className="font-medium text-gray-800">Kaise connect karein:</p>
+            <ol className="list-decimal pl-5 space-y-1 text-gray-500">
+              <li>ChatPilot (chatpilot.guppshup.in) mein aapka account + WhatsApp number connect karo</li>
+              <li>Wahan Settings → API keys se ek nayi key banayein (<code>cp_live_…</code>)</li>
+              <li>Usse niche paste karo, apna number chuno, save + test karo</li>
+            </ol>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base">ChatPilot API Key</Label>
+            <Input
+              value={cpApiKey}
+              onChange={(e) => setCpApiKey(e.target.value)}
+              placeholder="cp_live_…"
+              className="font-mono"
+            />
+            <p className="text-xs text-gray-500">
+              {cpApiKey && cpApiKey !== "••••••••••••••••" ? "Nayi key type ho rahi hai" : "Key yahan safe rehti hai, sirf aapko dikhti hai"}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base">WhatsApp Number</Label>
+            {cpNumbers.length === 0 ? (
+              <p className="text-sm text-gray-400">Pehle API key save karo, phir yahan numbers dikhenge</p>
+            ) : (
+              <div className="space-y-2">
+                {cpNumbers.map((n: any) => (
+                  <label
+                    key={n.id}
+                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                      cpChannel === n.id
+                        ? "border-purple-300 bg-purple-50/40"
+                        : "border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="cpNumber"
+                      checked={cpChannel === n.id}
+                      onChange={() => setCpChannel(n.id)}
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-gray-800">
+                        {n.phone}
+                        {n.name ? ` — ${n.name}` : ""}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize">
+                        status: {n.status}
+                        {n.test ? " (test/mock)" : ""}
+                      </p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {cpMsg && (
+            <div
+              className={`px-4 py-3 rounded-xl text-sm ${
+                cpMsg.type === "success"
+                  ? "bg-[#E7F9F0] text-[#16B978] border border-green-200"
+                  : "bg-red-50 text-red-600 border border-red-200"
+              }`}
+            >
+              {cpMsg.text}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button
+              onClick={() => saveChatPilot(false)}
+              disabled={cpStatus !== "idle"}
+              className="gap-2 py-3 px-5 rounded-xl bg-[#16B978] hover:bg-green-700"
+            >
+              {cpStatus === "saving" ? "Save ho raha hai..." : "Save karo"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => saveChatPilot(true)}
+              disabled={cpStatus !== "idle" || !cpApiKey}
+              className="gap-2 py-3 px-5 rounded-xl"
+            >
+              {cpStatus === "testing" ? "Test bhej rahe hain..." : "Test message bhejo"}
+            </Button>
+          </div>
+          <div className="flex items-center gap-2 max-w-sm">
+            <Input
+              value={cpTestNumber}
+              onChange={(e) => setCpTestNumber(e.target.value)}
+              placeholder="Test number (optional, e.g. 98765 43210)"
+            />
           </div>
         </CardContent>
       </Card>
