@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
     const shopId = (session?.user as any)?.shopId;
     const body = await request.json();
-    const { name, description, image_url, required_points, stock_quantity } = body;
+    const { name, description, image_url, required_points, stock_quantity, is_active } = body;
 
     if (!name || required_points === undefined) {
       return NextResponse.json({ error: "Name and required_points are required" }, { status: 400 });
@@ -40,9 +40,9 @@ export async function POST(request: Request) {
 
     const giftId = Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
     await db.prepare(`
-      INSERT INTO gifts (id, shop_id, name, description, image_url, required_points, stock_quantity)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(giftId, shopId, name, description || "", image_url || "", Number(required_points), Number(stock_quantity) || 0);
+      INSERT INTO gifts (id, shop_id, name, description, image_url, required_points, stock_quantity, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(giftId, shopId, name, description || "", image_url || "", Number(required_points), Number(stock_quantity) ?? -1, is_active !== undefined ? (is_active ? 1 : 0) : 1);
 
     const gift = await db.prepare("SELECT * FROM gifts WHERE id = ?").get(giftId) as any;
     return NextResponse.json(gift, { status: 201 });

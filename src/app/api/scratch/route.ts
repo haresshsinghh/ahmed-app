@@ -3,7 +3,9 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
 
-// GET /api/scratch?customerId=xxx - Get customer's scratch cards
+// GET /api/scratch - Admin: recent scratch cards for the shop
+//   ?customerId=xxx  -> that customer's cards (narrower view)
+//   (no param)       -> shop-wide recent cards, with customer name
 export async function GET(request: Request) {
   try {
     const session = await auth();
@@ -15,17 +17,23 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const customerId = searchParams.get("customerId");
 
-    if (!customerId) {
-      return NextResponse.json({ error: "customerId is required" }, { status: 400 });
-    }
+    const base = `
+      SELECT sc.*, c.name as customer_name, c.mobile as customer_mobile
+      FROM scratch_cards sc
+      LEFT JOIN customers c ON c.id = sc.customer_id
+      WHERE sc.shop_id = ?
+    `;
 
-    const cards = await db.prepare(
-      "SELECT * FROM scratch_cards WHERE shop_id = ? AND customer_id = ? ORDER BY created_at DESC LIMIT 50"
-    ).all(shopId, customerId) as any[];
+    const rows = customerId
+      ? await db.prepare(`${base} AND sc.customer_id = ? ORDER BY sc.created_at DESC LIMIT 50`).all(shopId, customerId)
+      : await db.prepare(`${base} ORDER BY sc.created_at DESC LIMIT 50`).all(shopId) as any[];
 
-    const safeCards = cards.map(card => ({
+    const safeCards = (rows as any[]).map(card => ({
       id: card.id,
       unique_code: card.unique_code,
+      customer_name: card.customer_name || "Unknown",
+      customer_mobile: card.customer_mobile || "",
+      customer_id: card.customer_id,
       is_scratched: !!card.is_scratched,
       scratched_at: card.scratched_at,
       is_expired: !!card.is_expired,

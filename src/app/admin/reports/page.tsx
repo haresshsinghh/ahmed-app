@@ -129,7 +129,7 @@ export default function ReportsPage() {
             <Card className="border-0 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-xl">
-                  {period === "weekly" ? "Weekly" : period === "monthly" ? "Monthly" : "Yearly"} Sales
+                  {period === "weekly" ? "Hafta" : period === "monthly" ? "Mahina" : "Saal"} ke Sales
                 </CardTitle>
               </CardHeader>
               <CardContent>

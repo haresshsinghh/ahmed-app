@@ -45,7 +45,11 @@ export async function PUT(req: Request) {
     }
     const shopId = (session?.user as any)?.shopId;
     const body = await req.json();
-    const { id, name, description, reward_type, reward_value, probability, is_active } = body;
+    // id can come from the query string (?id=) or the request body
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id") || body.id;
+    const { name, description, reward_type, reward_value, probability, is_active } = body;
+    if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
 
     const existing = await db.prepare("SELECT * FROM scratch_card_rewards WHERE id = ? AND shop_id = ?").get(id, shopId) as any;
     if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
