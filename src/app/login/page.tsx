@@ -198,11 +198,11 @@ export default function LoginPage() {
                 ].map(({ icon: Icon, text, sub }, i) => (
                   <div
                     key={text}
-                    className="rounded-2xl p-4 flex items-center gap-4 animate-slide-right hover:bg-[#2C2380] transition-colors cursor-default"
+                    className="rounded-2xl p-4 flex items-center gap-4 animate-slide-right hover:bg-[#272266] transition-colors cursor-default"
                     style={{
-                      background: "linear-gradient(145deg, #2A2178 0%, #1C1550 100%)",
+                      background: "linear-gradient(145deg, #1E1B4B 0%, #141038 100%)",
                       border: "1px solid rgba(255,255,255,0.16)",
-                      boxShadow: "0 10px 30px rgba(12,8,44,0.45)",
+                      boxShadow: "0 12px 32px rgba(8,5,30,0.55)",
                       animationDelay: `${i * 0.12}s`,
                     }}
                   >
