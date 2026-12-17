@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -38,6 +38,21 @@ const DEMO_ACCOUNTS = [
     dot: "bg-blue-500",
   },
 ];
+
+/* ─── Points Count-Up (rewards card) ─── */
+function CountUp({ target, duration = 1600 }: { target: number; duration?: number }) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      setVal(Math.floor((1 - Math.pow(1 - p, 3)) * target));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [target, duration]);
+  return <>{val.toLocaleString("en-IN")}</>;
+}
 
 export default function LoginPage() {
   const [mobile, setMobile] = useState("");
@@ -186,94 +201,101 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Floating phone mockup */}
+            {/* Floating golden loyalty card */}
             <div className="relative hidden xl:block animate-float">
-              <div className="absolute -inset-8 bg-gradient-to-br from-purple-500/30 to-blue-500/30 rounded-[4rem] blur-2xl" />
-              <div className="relative w-[230px] bg-gray-950 rounded-[2.4rem] p-2.5 shadow-2xl border border-white/10">
-                <div className="relative w-full h-[450px] bg-gradient-to-b from-[#7047EB] to-[#4338CA] rounded-[2rem] overflow-hidden flex flex-col p-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                        <Store className="w-4 h-4 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-white text-xs font-bold">Guppshup Loyalty</p>
-                        <p className="text-white/50 text-[9px]">My Rewards</p>
-                      </div>
+              <div className="absolute -inset-8 bg-gradient-to-br from-amber-400/25 to-white/10 rounded-[3rem] blur-2xl" />
+              <div
+                className="relative w-[300px] rounded-3xl p-5 shadow-2xl border border-amber-200/60"
+                style={{
+                  background:
+                    "linear-gradient(145deg, #FDE68A 0%, #F5C542 45%, #F59E0B 100%)",
+                }}
+              >
+                {/* Card header */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                      <Store className="w-4 h-4 text-amber-900" />
                     </div>
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <div>
+                      <p className="text-amber-900 text-xs font-bold">Guppshup Loyalty</p>
+                      <p className="text-amber-800/70 text-[9px] font-semibold tracking-wide">PREMIUM MEMBER</p>
+                    </div>
                   </div>
+                  <Sparkles className="w-4 h-4 text-amber-900/50" />
+                </div>
 
-                  {/* Points card */}
-                  <div className="mt-5 bg-white/10 rounded-2xl p-4 border border-white/20">
-                    <p className="text-white/50 text-[10px] font-semibold uppercase tracking-wider">
-                      Available Points
-                    </p>
-                    <div className="flex items-end gap-2 mt-1">
-                      <span className="text-4xl font-extrabold text-white leading-none">1,250</span>
-                      <span className="text-white/60 text-xs mb-1">pts</span>
-                    </div>
-                    <div className="mt-3 h-1.5 rounded-full bg-white/15 overflow-hidden">
-                      <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-amber-400 to-pink-400" />
-                    </div>
-                    <p className="text-white/45 text-[9px] mt-1.5">
-                      250 pts to your next reward
-                    </p>
+                {/* Points */}
+                <div className="mt-5 bg-white/35 rounded-2xl p-4 border border-white/50">
+                  <p className="text-amber-800/80 text-[10px] font-bold uppercase tracking-wider">
+                    Available Points
+                  </p>
+                  <div className="flex items-end gap-1.5 mt-1">
+                    <span className="text-4xl font-extrabold text-amber-900 leading-none">
+                      <CountUp target={1250} />
+                    </span>
+                    <span className="text-amber-800/70 text-xs mb-1">pts</span>
                   </div>
-
-                  {/* Reward rows */}
-                  <div className="mt-3 space-y-2">
-                    {[
-                      { icon: Zap, label: "Bonus Points", value: "+150", color: "from-amber-400 to-orange-500" },
-                      { icon: Gift, label: "Gift Card", value: "₹199", color: "from-emerald-400 to-green-500" },
-                    ].map(({ icon: Icon, label, value, color }) => (
-                      <div
-                        key={label}
-                        className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2.5 border border-white/10"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className={`w-8 h-8 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center`}
-                          >
-                            <Icon className="w-4 h-4 text-white" />
-                          </div>
-                          <span className="text-white/85 text-xs font-medium">{label}</span>
-                        </div>
-                        <span className="text-white text-xs font-bold">{value}</span>
-                      </div>
-                    ))}
+                  <div className="mt-3 h-1.5 rounded-full bg-amber-900/15 overflow-hidden">
+                    <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-amber-500 to-pink-400" />
                   </div>
+                  <p className="text-amber-800/70 text-[9px] mt-1.5 font-medium">
+                    250 pts to your next reward
+                  </p>
+                </div>
 
-                  {/* Scratch card */}
-                  <div className="mt-auto">
-                    <div className="relative rounded-xl overflow-hidden h-[72px]">
-                      <div className="absolute inset-0 bg-gradient-to-br from-purple-400/40 to-blue-400/40" />
-                      <div className="relative h-full p-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-white/25 flex items-center justify-center border border-white/30">
-                            <Sparkles className="w-4 h-4 text-white" />
-                          </div>
-                          <div>
-                            <p className="text-white text-[11px] font-bold">Scratch Card</p>
-                            <p className="text-white/60 text-[9px]">Tap to reveal reward</p>
-                          </div>
+                {/* Rewards */}
+                <div className="mt-3 space-y-2">
+                  {[
+                    { icon: Zap, label: "Bonus Points", value: "+150", color: "from-amber-400 to-orange-500" },
+                    { icon: Gift, label: "Gift Card", value: "₹199", color: "from-emerald-400 to-green-500" },
+                  ].map(({ icon: Icon, label, value, color }) => (
+                    <div
+                      key={label}
+                      className="flex items-center justify-between bg-white/30 rounded-xl px-3 py-2.5 border border-white/40"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-8 h-8 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center shadow`}
+                        >
+                          <Icon className="w-4 h-4 text-white" />
                         </div>
-                        <div className="mt-2 h-1.5 rounded-full bg-white/20 overflow-hidden">
-                          <div className="h-full w-2/3 rounded-full bg-white/70" />
+                        <span className="text-amber-900/80 text-xs font-semibold">{label}</span>
+                      </div>
+                      <span className="text-amber-900 text-xs font-extrabold">{value}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Scratch card */}
+                <div className="mt-3">
+                  <div className="relative rounded-xl overflow-hidden h-[72px]">
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/45 to-amber-300/40" />
+                    <div className="relative h-full p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-white/50 flex items-center justify-center border border-white/60">
+                          <Sparkles className="w-4 h-4 text-amber-800" />
+                        </div>
+                        <div>
+                          <p className="text-amber-900 text-[11px] font-bold">Scratch Card</p>
+                          <p className="text-amber-800/70 text-[9px]">Tap to reveal reward</p>
                         </div>
                       </div>
-                      {/* scratch overlay */}
-                      <div
-                        className="absolute top-0 right-0 w-1/2 h-full"
-                        style={{
-                          background:
-                            "radial-gradient(circle at 30% 30%, #8a8f9e 0%, #5b5f6e 45%, #3a3d4a 100%)",
-                          opacity: 0.55,
-                          maskImage: "linear-gradient(to left, transparent 0%, black 35%)",
-                          WebkitMaskImage: "linear-gradient(to left, transparent 0%, black 35%)",
-                        }}
-                      />
+                      <div className="mt-2 h-1.5 rounded-full bg-amber-900/20 overflow-hidden">
+                        <div className="h-full w-2/3 rounded-full bg-white/80" />
+                      </div>
                     </div>
+                    {/* scratch overlay */}
+                    <div
+                      className="absolute top-0 right-0 w-1/2 h-full"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 30% 30%, #8a8f9e 0%, #5b5f6e 45%, #3a3d4a 100%)",
+                        opacity: 0.5,
+                        maskImage: "linear-gradient(to left, transparent 0%, black 35%)",
+                        WebkitMaskImage: "linear-gradient(to left, transparent 0%, black 35%)",
+                      }}
+                    />
                   </div>
                 </div>
               </div>
